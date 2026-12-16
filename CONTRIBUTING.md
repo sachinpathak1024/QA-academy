@@ -11,7 +11,7 @@ Thank you for helping people to learn testing.
 ## How
 1. Open an issue first for bigger changes.
 2. Make a branch, for example `lab/cypress-upload`.
-3. Run `node tests/verify-labs.mjs` and `node tests/flows.mjs`.
+3. Run `node tests/verify-labs.mjs`, `node tests/growth.mjs` and `node tests/flows.mjs`.
 4. Open a pull request: what, why, how tested.
 
 Do not copy questions or texts from books, courses or companies. Never add real personal data.

@@ -104,6 +104,25 @@ Explanation and common mistakes.
 
 More options: `tier: "full"` (needs browsers or Java), `must` and `mustNot` (lists of `[regular expression, message]`), `timeout` in milliseconds, `after` (a command that runs after the test, for example to check that an order exists).
 
+## Exam questions: `content/exam.md`
+Each chapter starts with `@@ chapter 1 | Title`. The questions use the quiz format with four options and one right answer. The first half of a chapter belongs to exam A, the second half to exam B, so each chapter needs exactly twice the official number: 16, 12, 8, 22, 18, 4. Write your own questions. Never copy real exam questions or the official sample exams. Make wrong answers about as long as the right one.
+
+## Talks: `content/talks.md`
+```
+@@ talk my-id | Title | Name | 🧑‍💻 | Job | The goal of the learner
+One or two sentences about the situation.
+: What the other person says
++2 The best answer => The reaction || Why it is good
++1 An okay answer => The reaction || What is missing
++0 A bad answer => The reaction || What it destroys
+```
+Each line of the other person needs exactly one answer with 2, 1 and 0 points. The app mixes the order.
+
+## Career paths: `content/roles.json`
+`modules` is the order of the steps, `talks` are ids from `talks.md`, and `exam` adds the practice exam. `day` uses the format `🔍 Title | detail`.
+
+After new emojis run `node web/pictures.mjs`.
+
 ## A new planted bug
 1. Add it to `shoplab/bugs.json`. `rule` is the rule number. `did` lists the right choices for the question "What did the shop do?" (`allowed`, `refused`, `wrong`, `missing`, `leak`, `error`). `signs` is a list of patterns (regular expressions, small letters). A report must match all of them, and the last one describes what goes wrong. `fine` is an optional pattern for the right behaviour, for example "is refused". A report that matches it is not this bug. Add two or three sample reports to `tests/matching.mjs`, and run it.
 2. Build it into `shoplab/server.mjs` with `has('my-bug')`. If the page needs to know it, add it to `ui-flags`.

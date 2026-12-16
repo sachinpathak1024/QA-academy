@@ -44,5 +44,22 @@ Flashcards come back after 1, 3, 7 and 16 days if you knew the answer. Wrong qui
 ## Interviews
 Answer aloud first. In the mock interview, type your main points: the app shows which important points are missing. It compares words only, so give yourself an honest score.
 
+## Career paths and skills
+Open **Career paths** and choose the job that you want. Press "Make this my goal", and the page Today always shows the next step. You know a topic already? Press "I know this" and take its quiz. From 80% its lessons count as done.
+
+**My skills** measures ten skills from 0 to 100. Labs count half, quizzes 30 and lessons 20. From 75 a skill is strong. "One page for employers" makes a page that you can print or save as PDF.
+
+## Exam practice
+Two full exams with 40 questions and 60 minutes. You need 26 points. The clock continues when you close the page, and your answers stay in the browser. Practise single chapters without a clock first. The questions are our own. Read the official syllabus and sample exams on istqb.org too.
+
+## Talk practice
+You choose what to say, and you see the reaction and a tip. Play a talk again until you reach 75%. Then say the best answers aloud.
+
+## Challenges
+Three labs, one clock, no hints. Start with "Starter" when you finished a few labs without help. If you worked in one of the labs before, its files are replaced with fresh ones.
+
+## Badges
+24 badges show what you really did. Press "Save as picture" to use one in your profile.
+
 ## Certificates
 You get one for each module when all its labs are finished and you reached 70% in the quiz.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0
+- **Career paths:** eight jobs, from manual tester to SDET. Each one shows a normal day, the tools, the steps in the right order, your progress and the skills that you still need.
+- **My skills:** a map of ten skills, measured by labs, quizzes and lessons, with the next best steps, your last 12 weeks, and one page that you can print for employers.
+- **Exam practice:** two full exams with a clock and practice for each chapter. Number of questions, time, pass mark and split by chapter are those of the ISTQB Foundation Level 4.0. 80 own questions, each with an explanation.
+- **Talk practice:** eight difficult talks, for example with a developer who cannot reproduce your bug, a product owner who wants to release today, an angry customer, and HR. Works without AI.
+- **Challenges:** three labs, one clock, no hints.
+- **Badges:** 24 badges for real work. You can save each one as a picture.
+- Who knows a topic already can take its quiz first: from 80% its lessons count as done.
+- The first page shows what is inside before you create an account. The menu has new groups: Prove it, Get the job.
+- For authors: `content/exam.md`, `content/talks.md`, `content/roles.json`. For developers: `tests/growth.mjs`.
+
 ## 1.3.0
 - The complete app starts with one command and without a settings file, in PowerShell, Ubuntu and on a Mac: `docker compose up -d`.
 - Four AI sizes: `ai-8gb.yaml`, `ai-12gb.yaml`, `ai-16gb.yaml`, `ai-32gb.yaml`. The model downloads by itself. `ai-own.yaml` uses your own Ollama, and `gpu.yaml` an NVIDIA card.

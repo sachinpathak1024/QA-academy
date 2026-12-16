@@ -7,7 +7,7 @@ Browser ── http://localhost:4000 ──> app (Node.js, SQLite) ──> lab a
 
 | Folder | What it does |
 |---|---|
-| `server/` | HTTP server without external packages. `labs.mjs` checks labs, `board.mjs` is the simulated team, `ops.mjs` the DevOps room, `plan.mjs` the study plans, `grade.mjs` the fixed grading, `mentor.mjs` the optional AI. |
+| `server/` | HTTP server without external packages. `labs.mjs` checks labs, `board.mjs` is the simulated team, `ops.mjs` the DevOps room, `growth.mjs` career paths, skills, exam, talks and badges, `plan.mjs` the study plans, `grade.mjs` the fixed grading, `mentor.mjs` the optional AI. |
 | `web/` | React interface, built with Vite |
 | `content/` | Lessons, labs, questions, plans. Only text files. |
 | `shoplab/` | The practice shop. `bugs.json` lists the planted bugs. |
@@ -37,6 +37,7 @@ Browser ── http://localhost:4000 ──> app (Node.js, SQLite) ──> lab a
 ```bash
 node tests/verify-labs.mjs        # every lab: starting files fail, the solution passes
 node tests/matching.mjs           # bug reports in beginner words
+node tests/growth.mjs             # career paths, skills, exam, talks, challenges, badges
 node tests/flows.mjs              # accounts, security, tickets, DevOps room, plans (about 4 minutes)
 node tests/checks.mjs             # wrong answers are refused, unusual right answers are accepted
 node tests/restart.mjs            # planted bugs survive a restart of ShopLab

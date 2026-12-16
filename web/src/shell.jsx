@@ -1,6 +1,7 @@
 // The frame around every page: menu icons, search and colour switch.
 import { useEffect, useMemo, useRef, useState } from 'react'; import { Link, go, useApp } from './lib.jsx';
 const ICON = {
+  '/roles': 'M4 20h4v-5h4v-5h4V5h4M16 5h4v4', '/skills': 'M4 20h16M6 20v-6M11 20V9M16 20V5', '/exam': 'M6 3h12v18H6zM9 8h6M9 12h6M9 16l1.500 1.500L14 14.500', '/talks': 'M3 5h12v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5v-2', '/challenge': 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l3 2M9 2h6',
   '/guide': 'M12 21a9 9 0 100-18 9 9 0 000 18zM15.500 8.500l-2 5-5 2 2-5z',
   '/': 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', '/plan': 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4', '/learn': 'M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.500c2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500', '/labs': 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8', '/revise': 'M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5', '/glossary': 'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 14l3-7 3 7M10 12h4',
   '/board': 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v11h-4z', '/ops': 'M4 5h16v5H4zM4 14h16v5H4zM8 7.500h.01M8 16.500h.01', '/client': 'M8 7l-5 5 5 5M16 7l5 5-5 5M13 5l-2 14', '/documents': 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',

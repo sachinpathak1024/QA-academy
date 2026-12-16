@@ -1,6 +1,6 @@
 // QA Academy server. Plain Node.js, no external packages.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url';
-import { openDb, makeStore, hashPassword, checkPassword, sha } from './db.mjs'; import { loadContent, publicLab } from './content.mjs'; import { makeLabs } from './labs.mjs'; import { makeBoard } from './board.mjs'; import { makeOps } from './ops.mjs'; import { buildPlan, matchJd, moduleHours } from './plan.mjs'; import { makeMentor } from './mentor.mjs'; import { gradeAsk } from './grade.mjs';
+import { openDb, makeStore, hashPassword, checkPassword, sha } from './db.mjs'; import { loadContent, publicLab } from './content.mjs'; import { makeLabs } from './labs.mjs'; import { makeBoard } from './board.mjs'; import { makeOps } from './ops.mjs'; import { buildPlan, matchJd, moduleHours } from './plan.mjs'; import { makeMentor } from './mentor.mjs'; import { gradeAsk } from './grade.mjs'; import { makeGrowth } from './growth.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), E = process.env;
 // A secret comes from the environment, or from the file that the 'keys' service made.
 const secret = n => { if (E[n]) return E[n]; try { return fs.readFileSync('/keys/' + n, 'utf8').trim(); } catch { return ''; } };
@@ -64,11 +64,12 @@ route('POST /api/skill-check', ({ user, b }) => {
   const g = gradeAsk(CHECK, b.answers), by = {}; CHECK.forEach((q, i) => { (by[q.module] ||= { ok: 0, n: 0 }).n++; if (g.results[i].ok) by[q.module].ok++; }); const weak = Object.keys(by).filter(m => by[m].ok < by[m].n), pct = Math.round(g.score / g.total * 100);
   return store.put(user.id, 'state', 'skillCheck', { percent: pct, by, weak, suggest: pct < 45 ? '12w' : pct < 75 ? '6w' : '3w', at: Date.now() });
 });
+const growth = makeGrowth({ content, store, labs, route, certificates, dir: ROOT + '/content' });
 route('GET /api/labs-status', ({ user }) => labs.status(user));
-route('GET /api/labs/:id', ({ user, p }) => labs.view(user, p.id)); route('POST /api/labs/:id/start', ({ user, p, b }) => labs.start(user, p.id, !!b.reset, !!b.resetShop));
-const wrapDone = async (user, id, r) => { if (r.passed) board.labDone(user, id); return r; };
+route('GET /api/labs/:id', ({ user, p }) => labs.view(user, p.id).then(v => growth.hide(user, p.id, v))); route('POST /api/labs/:id/start', async ({ user, p, b }) => growth.hide(user, p.id, await labs.start(user, p.id, !!b.reset, !!b.resetShop)));
+const wrapDone = async (user, id, r) => { if (r.passed) { board.labDone(user, id); const c = growth.labDone(user, id); if (c) r = { ...r, challenge: c }; } return r; };
 route('POST /api/labs/:id/check', async ({ user, p, b }) => wrapDone(user, p.id, await labs.check(user, p.id, b))); route('POST /api/labs/:id/report', async ({ user, p, b }) => wrapDone(user, p.id, labs.report(user, p.id, b)));
-route('POST /api/labs/:id/help', ({ user, p, b }) => labs.help(user, p.id, b.what)); route('POST /api/labs/:id/run', ({ user, p, b }) => labs.run(user, p.id, b.cmd));
+route('POST /api/labs/:id/help', ({ user, p, b }) => { growth.noHelp(user, p.id); return labs.help(user, p.id, b.what); }); route('POST /api/labs/:id/run', ({ user, p, b }) => labs.run(user, p.id, b.cmd));
 route('POST /api/labs/:id/files', ({ user, p, b }) => { labs.get(p.id); if (Number(b.at) && b.at < store.get(user.id, 'labAt', p.id, 0)) return { older: true }; store.put(user.id, 'labAt', p.id, Date.now()); const files = {}; for (const [k, v] of Object.entries(b.files || {})) { if (typeof v !== 'string' || v.length > 200_000) throw err('The file is too big'); files[k] = v; } return labs.agent(user, '/files/write', { lab: p.id, files }); });
 route('POST /api/labs/:id/term', ({ user, p, b }) => { labs.get(p.id); return labs.agent(user, '/term', { lab: p.id, cols: b.cols, rows: b.rows, env: labs.env(user, labs.labShop(p.id)) }); });
 route('POST /api/term/:term/input', ({ user, p, b }) => { if (!/^[\w-]+$/.test(p.term)) throw err('bad terminal'); return labs.agent(user, `/term/${p.term}/input`, { data: String(b.data).slice(0, 20_000) }); });
