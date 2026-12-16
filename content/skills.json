@@ -1,0 +1,333 @@
+[
+ {
+  "name": "Manual testing",
+  "modules": [
+   "manual"
+  ],
+  "words": [
+   "manual testing",
+   "manual test",
+   "test cases",
+   "test case",
+   "functional testing",
+   "defect",
+   "bug reporting",
+   "stlc",
+   "istqb",
+   "test plan"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Agile and Jira",
+  "modules": [
+   "agile"
+  ],
+  "words": [
+   "agile",
+   "scrum",
+   "jira",
+   "kanban",
+   "sprint"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Regression, smoke and UAT",
+  "modules": [
+   "types"
+  ],
+  "words": [
+   "regression",
+   "smoke",
+   "uat",
+   "sanity",
+   "exploratory",
+   "acceptance testing"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Performance testing",
+  "modules": [
+   "types"
+  ],
+  "words": [
+   "performance testing",
+   "load testing",
+   "jmeter",
+   "k6",
+   "gatling",
+   "loadrunner"
+  ],
+  "note": "The labs use k6. JMeter has the same ideas with a graphical tool."
+ },
+ {
+  "name": "Security testing",
+  "modules": [
+   "types"
+  ],
+  "words": [
+   "security testing",
+   "owasp",
+   "penetration",
+   "burp"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Accessibility testing",
+  "modules": [
+   "types"
+  ],
+  "words": [
+   "accessibility",
+   "wcag",
+   "screen reader"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Linux",
+  "modules": [
+   "linux"
+  ],
+  "words": [
+   "linux",
+   "unix",
+   "shell",
+   "bash"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Git",
+  "modules": [
+   "git"
+  ],
+  "words": [
+   "git",
+   "github",
+   "gitlab",
+   "bitbucket",
+   "version control"
+  ],
+  "note": ""
+ },
+ {
+  "name": "SQL and databases",
+  "modules": [
+   "sql"
+  ],
+  "words": [
+   "sql",
+   "mysql",
+   "postgresql",
+   "postgres",
+   "oracle",
+   "database testing",
+   "database"
+  ],
+  "note": ""
+ },
+ {
+  "name": "API testing",
+  "modules": [
+   "api"
+  ],
+  "words": [
+   "api",
+   "apis",
+   "rest",
+   "postman",
+   "rest assured",
+   "restassured",
+   "soapui",
+   "web services",
+   "microservices"
+  ],
+  "note": "The API client page works like Postman."
+ },
+ {
+  "name": "Python",
+  "modules": [
+   "prog",
+   "selpy"
+  ],
+  "words": [
+   "python",
+   "pytest",
+   "robot framework"
+  ],
+  "note": "Robot Framework is not covered. It uses Selenium with keywords."
+ },
+ {
+  "name": "Java",
+  "modules": [
+   "prog",
+   "seljava"
+  ],
+  "words": [
+   "java",
+   "testng",
+   "junit",
+   "maven"
+  ],
+  "note": ""
+ },
+ {
+  "name": "JavaScript or TypeScript",
+  "modules": [
+   "prog"
+  ],
+  "words": [
+   "javascript",
+   "typescript",
+   "node.js",
+   "nodejs"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Selenium",
+  "modules": [
+   "selpy"
+  ],
+  "words": [
+   "selenium",
+   "webdriver",
+   "page object",
+   "automation testing",
+   "test automation"
+  ],
+  "note": "Choose Selenium with Java as well if the job asks for Java."
+ },
+ {
+  "name": "Cypress",
+  "modules": [
+   "cypress"
+  ],
+  "words": [
+   "cypress"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Playwright",
+  "modules": [
+   "playwright"
+  ],
+  "words": [
+   "playwright"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Mobile testing",
+  "modules": [
+   "mobile"
+  ],
+  "words": [
+   "mobile",
+   "android",
+   "ios",
+   "appium",
+   "espresso",
+   "xcuitest"
+  ],
+  "note": ""
+ },
+ {
+  "name": "CI/CD",
+  "modules": [
+   "cicd"
+  ],
+  "words": [
+   "ci/cd",
+   "cicd",
+   "jenkins",
+   "github actions",
+   "pipeline",
+   "pipelines",
+   "devops",
+   "continuous integration",
+   "azure devops"
+  ],
+  "note": ""
+ },
+ {
+  "name": "Docker",
+  "modules": [
+   "cicd"
+  ],
+  "words": [
+   "docker",
+   "kubernetes",
+   "containers"
+  ],
+  "note": "One lesson explains Docker for testers. Kubernetes is not covered."
+ },
+ {
+  "name": "AI in testing",
+  "modules": [
+   "ai"
+  ],
+  "words": [
+   "ai",
+   "artificial intelligence",
+   "llm",
+   "genai",
+   "generative ai",
+   "chatgpt",
+   "copilot",
+   "machine learning",
+   "prompt"
+  ],
+  "note": ""
+ },
+ {
+  "name": "BDD and Cucumber",
+  "modules": [],
+  "words": [
+   "bdd",
+   "cucumber",
+   "gherkin",
+   "specflow"
+  ],
+  "note": "Not a full module. Given/When/Then is explained in the Agile module. Read about Cucumber step definitions yourself."
+ },
+ {
+  "name": "Cloud (AWS, Azure)",
+  "modules": [],
+  "words": [
+   "aws",
+   "azure",
+   "gcp",
+   "cloud"
+  ],
+  "note": "Not covered in this app."
+ },
+ {
+  "name": "C#",
+  "modules": [],
+  "words": [
+   "c#",
+   ".net",
+   "nunit"
+  ],
+  "note": "Not covered in this app. Selenium ideas are the same."
+ },
+ {
+  "name": "Communication",
+  "modules": [
+   "career"
+  ],
+  "words": [
+   "communication",
+   "stakeholder",
+   "teamwork",
+   "english"
+  ],
+  "note": ""
+ }
+]

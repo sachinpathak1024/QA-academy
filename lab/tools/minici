@@ -1,0 +1,125 @@
+#!/opt/venv/bin/python
+"""minici: a tiny CI runner for learning.
+
+Reads a GitHub Actions workflow (.github/workflows/*.yml) or a simple Jenkinsfile and runs it here.
+It supports the parts beginners need: triggers, jobs, needs, env, steps with "run", "if:" with
+always(), failure(), success(), and "continue-on-error". Steps with "uses:" are shown but skipped, because the lab already has the
+code and the tools. Usage:  minici            run everything
+                            minici --list     show jobs only
+                            minici --push main  act as if this branch was pushed
+"""
+import glob, os, re, subprocess, sys, time
+import yaml
+
+def sh(cmd, env, cwd="."):
+    start = time.time()
+    p = subprocess.run(["bash", "-eo", "pipefail", "-c", cmd], env={**os.environ, **env}, cwd=cwd)
+    return p.returncode, time.time() - start
+
+def block(text, name):
+    """The text between the braces of: name { ... }"""
+    m = re.search(rf"\b{name}\s*\{{", text)
+    if not m: return ""
+    depth, i = 1, m.end()
+    while i < len(text) and depth:
+        depth += {"{": 1, "}": -1}.get(text[i], 0); i += 1
+    return text[m.end():i - 1]
+
+def jenkins(text):
+    """Very small reader for: stage('Name') { steps { sh '...' } } and post { always|success|failure { sh '...' } }"""
+    if "pipeline" not in text or "stages" not in text:
+        sys.exit("Jenkinsfile needs pipeline { agent any  stages { ... } }")
+    if text.count("{") != text.count("}"):
+        sys.exit("Jenkinsfile: the number of { and } does not match")
+    post = block(text, "post"); main = text.replace(post, "") if post else text
+    jobs, names = {}, []
+    sh_re = r"sh\s*\(?\s*(?:'''(.*?)'''|\"\"\"(.*?)\"\"\"|'([^'\n]*)'|\"([^\"\n]*)\")"
+    steps_of = lambda s: [{"run": next((g for g in m if g), "true")} for m in re.findall(sh_re, s, re.S)]
+    for part in re.split(r"\bstage\s*\(", main)[1:]:
+        name = re.match(r"\s*['\"](.+?)['\"]", part).group(1)
+        jobs[name] = {"steps": steps_of(part), "needs": names[-1:]}
+        names.append(name)
+    for when, cond in (("always", "always()"), ("success", "success()"), ("failure", "failure()")):
+        if steps_of(block(post, when)):
+            jobs["post " + when] = {"steps": steps_of(block(post, when)), "needs": list(names), "if": cond}
+    return {"name": "Jenkinsfile", "jobs": jobs}
+
+def wanted(cond, failed):
+    """Decides 'if:'. Knows always(), failure(), success(), cancelled(), and the signs ! && || ( )."""
+    text = re.sub(r"^\s*\$\{\{(.*)\}\}\s*$", r"\1", str(cond if cond is not None else "success()")).strip()
+    status = re.search(r"\b(always|failure|success|cancelled)\(\)", text)
+    py = text
+    for word, value in (("github.ref_name", "'main'"), ("github.ref", "'refs/heads/main'"), ("github.event_name", "'push'")):
+        py = re.sub(rf"{re.escape(word)}(?![\w.])", value, py)
+    py = re.sub(r"'([^']*)'\s*(==|!=)\s*'([^']*)'", lambda m: str((m[1] == m[3]) == (m[2] == "==")).lower(), py)
+    # contains, startsWith and endsWith with two texts
+    calls = {"contains": lambda a, b: b.lower() in a.lower(), "startsWith": lambda a, b: a.lower().startswith(b.lower()), "endsWith": lambda a, b: a.lower().endswith(b.lower())}
+    py = re.sub(r"\b(contains|startsWith|endsWith)\(\s*'([^']*)'\s*,\s*'([^']*)'\s*\)", lambda m: str(calls[m[1]](m[2], m[3])).lower(), py)
+    for word, value in (("always()", True), ("failure()", failed), ("success()", not failed), ("cancelled()", False)):
+        py = py.replace(word, f" {value} ")
+    py = re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", py))
+    py = re.sub(r"!(?!=)", " not ", py.replace("&&", " and ").replace("||", " or "))
+    if not re.fullmatch(r"(\s|True|False|and|or|not|\(|\))+", py):
+        # The unknown parts count as true. The known parts, such as failure(), are still used.
+        print(f"    (minici does not know every part of the condition '{text}' and treats the unknown parts as true)")
+        py = re.sub(r"(?<![\w.'])(?!(?:True|False|and|or|not)\b)[A-Za-z_][\w.\-]*(\([^()]*\))?(\s*[!=<>]=?\s*('[^']*'|\w+))?", " True ", py)
+    try: value = bool(eval(py, {"__builtins__": {}}))
+    except Exception: sys.exit(f"This condition is not valid: if: {text}")
+    return value if status else value and not failed
+
+def load():
+    files = sorted(glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml"))
+    if files:
+        try:
+            return files[0], yaml.safe_load(open(files[0])) or {}
+        except yaml.YAMLError as e:
+            sys.exit(f"YAML problem in {files[0]}:\n{e}")
+    if os.path.exists("Jenkinsfile"):
+        return "Jenkinsfile", jenkins(open("Jenkinsfile").read())
+    sys.exit("No pipeline found. Create .github/workflows/ci.yml or a Jenkinsfile.")
+
+def main():
+    name, wf = load()
+    jobs = wf.get("jobs")
+    if not isinstance(jobs, dict) or not jobs:
+        sys.exit(f"{name}: 'jobs:' is missing or empty")
+    if "--push" in sys.argv:
+        branch = sys.argv[sys.argv.index("--push") + 1]
+        on = wf.get("on", wf.get(True, {}))      # YAML reads the word "on" as True
+        push = on.get("push") if isinstance(on, dict) else None
+        listed = (isinstance(on, dict) and "push" in on) or on == "push" or (isinstance(on, list) and "push" in on)
+        allowed = (push or {}).get("branches")
+        if not listed or (allowed and branch not in allowed):
+            print(f"Nothing to run: a push to '{branch}' does not trigger this workflow."); return 0
+    print(f"Pipeline: {wf.get('name', name)}  ({name})")
+    if "--list" in sys.argv:
+        for j, d in jobs.items(): print(" -", j, "needs", d.get("needs") or "nothing")
+        return 0
+    done, pending = {}, dict(jobs)
+    while pending:
+        ready = [j for j, d in pending.items() if all(n in done for n in ([d["needs"]] if isinstance(d.get("needs"), str) else d.get("needs") or []))]
+        if not ready: sys.exit(f"These jobs wait for a job that does not exist or wait for each other: {', '.join(pending)}")
+        job = ready[0]; d = pending.pop(job)
+        needs = [d["needs"]] if isinstance(d.get("needs"), str) else d.get("needs") or []
+        print(f"\n=== job: {job} ===", flush=True)
+        if not wanted(d.get("if"), any(done[n] != "passed" for n in needs)):
+            print("skipped, because of its condition or because a job it needs did not pass"); done[job] = "skipped"; continue
+        failed = False
+        for i, st in enumerate(d.get("steps") or [], 1):
+            label = st.get("name") or st.get("uses") or str(st.get("run", "")).strip().split("\n")[0]
+            if not wanted(st.get("if"), failed):
+                print(f"[{i}] {label}: skipped", flush=True); continue
+            if "uses" in st: print(f"[{i}] {label}: ok (built into the lab)", flush=True); continue
+            print(f"[{i}] {label}", flush=True)
+            env = {k: str(v) for src in (wf, d, st) for k, v in (src.get("env") or {}).items()}
+            code, secs = sh(str(st["run"]), {**env, "CI": "true"}, st.get("working-directory", "."))
+            print(f"    -> {'passed' if code == 0 else f'FAILED (exit code {code})'} in {secs:.1f}s", flush=True)
+            if code and not st.get("continue-on-error"): failed = True
+        done[job] = "failed" if failed else "passed"
+    print("\n--- summary ---")
+    for j, r in done.items(): print(f"{j}: {r}")
+    ok = "failed" not in done.values()
+    print("PIPELINE PASSED" if ok else "PIPELINE FAILED")
+    return 0 if ok else 1
+
+sys.exit(main())

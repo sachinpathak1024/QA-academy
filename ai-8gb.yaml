@@ -1,0 +1,4 @@
+# The complete app with the AI model gemma3:1b, for a laptop with 8 GB of memory.
+#   docker compose -f ai-8gb.yaml up -d
+name: qa-academy
+include: [{ path: [compose.yaml, stack/ai.yaml], env_file: stack/8gb.env, project_directory: . }]

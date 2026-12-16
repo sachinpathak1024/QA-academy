@@ -1,0 +1,1 @@
+{ "name": "qa-academy-server", "private": true, "type": "module", "version": "1.0.0", "license": "AGPL-3.0-or-later", "scripts": { "start": "node index.mjs" } }

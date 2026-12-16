@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# QA Academy helper. Run ./qa help to see all commands.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }; ok() { printf '  \033[32mok\033[0m    %s\n' "$*"; }; bad() { printf '  \033[31mfix\033[0m   %s\n' "$*"; problems=$((problems + 1)); }; note() { printf '  note  %s\n' "$*"; }
+ask() { local a; read -r -p "$1 [y/N] " a || a=n; [[ "$a" =~ ^[yY] ]]; }
+wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
+net_mode() { local v; v=$(docker version --format '{{.Server.Version}}' 2>/dev/null | cut -d. -f1); if [[ "$v" =~ ^[0-9]+$ ]] && [ "$v" -lt 28 ]; then export LAB_NET_MODE=nat; fi; return 0; }
+# Docker Desktop and Docker Engine can both run on one computer. Use the one that already has QA Academy,
+# or else the first one that answers. Otherwise a learner would suddenly see an empty app.
+has_app() { [ -n "$(docker ps -q ${1:-} --filter label=com.docker.compose.project=qa-academy 2>/dev/null)" ]; }
+pick_docker() {
+  command -v docker > /dev/null || return 1
+  local sys=unix:///var/run/docker.sock first=1
+  docker info > /dev/null 2>&1 && first=0
+  if [ $first = 0 ] && has_app; then net_mode; return 0; fi
+  if DOCKER_HOST=$sys docker info > /dev/null 2>&1; then
+    if [ $first = 1 ] || DOCKER_HOST=$sys has_app || { ! has_app -a && DOCKER_HOST=$sys has_app -a; }; then export DOCKER_HOST=$sys; net_mode; return 0; fi
+  fi
+  [ $first = 0 ] && { net_mode; return 0; }
+  return 1
+}
+need_docker() { pick_docker || { echo "Docker does not answer. Run ./qa doctor to see how to fix it."; exit 1; }; docker compose version > /dev/null 2>&1 || { echo "Docker Compose is missing. Run ./qa install"; exit 1; }; }
+make_env() { [ -f .env ] || printf '# Your settings. All choices are explained in .env.example\nLAB_TIER=%s\nAPP_PORT=4000\nSHOP_PORT=4001\n' "${1:-full}" > .env; }
+val() { sed -n "s/^$1=//p" .env 2>/dev/null | tail -1; }
+set_val() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
+# Runs Docker Compose with the files that fit to your choice (./qa start 16gb, ./qa gpu on).
+dc() { local f=(-f compose.yaml) t; t=$(val AI_TIER); if [ -n "$t" ] && [ -f "ai-$t.yaml" ]; then f=(-f "ai-$t.yaml"); [ "$(val AI_GPU)" = yes ] && f+=(-f gpu.yaml); fi; docker compose "${f[@]}" "$@"; }
+laptop_gb() { local m; m=$(awk '/MemTotal/{print int($2/1048576+0.9)}' /proc/meminfo); if wsl; then m=$((m * 2)); fi; echo "$m"; }   # WSL sees half of the laptop
+best_tier() { local m; m=$(laptop_gb); if [ "$m" -ge 29 ]; then echo 32gb; elif [ "$m" -ge 15 ]; then echo 16gb; elif [ "$m" -ge 11 ]; then echo 12gb; elif [ "$m" -ge 7 ]; then echo 8gb; else echo none; fi; }
+tier_disk() { case "$1" in 8gb) echo 1;; 12gb) echo 4;; 16gb) echo 4;; *) echo 10;; esac; }
+tier_model() { sed -n 's/^QA_MODEL=//p' "stack/$1.env"; }
+url() { local p; p=$(val APP_PORT); echo "http://localhost:${p:-4000}"; }
+busy_port() { (exec 3<> "/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+wait_up() { for _ in $(seq 60); do curl -fs "$(url)/api/health" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+
+start() {
+  need_docker; local want=${1:-} free
+  case "$want" in auto) want=$(best_tier); echo "Your laptop has about $(laptop_gb) GB of memory. Choice: $want";; ""|none|light|8gb|12gb|16gb|32gb) ;; *) echo "Use: ./qa start [none | auto | 8gb | 12gb | 16gb | 32gb | light]"; exit 1;; esac
+  free=$(df -Pk . | awk 'NR==2{print int($4/1048576)}'); local need=0
+  [ -z "$(docker images -q qa-academy-lab:full 2>/dev/null)" ] && [ "$want" != light ] && need=10
+  case "$want" in *gb) [ -z "$(docker images -q ollama/ollama 2>/dev/null)" ] && need=$((need + 12 + ($(tier_disk "$want"))));; esac
+  if [ "$free" -lt "$need" ]; then echo "You have $free GB of free disk space, and this choice needs about $need GB. Make space, or choose less: ./qa start none (10 GB) or ./qa start light (3 GB)."; exit 1; fi
+  if [ "$want" = light ]; then make_env core; set_val LAB_TIER core; else make_env full; fi
+  case "$want" in none) set_val AI_TIER ""; set_val OLLAMA_URL ""; set_val OLLAMA_MODEL "";; *gb) set_val AI_TIER "$want";; esac
+  if [ -z "$(dc ps -q app 2>/dev/null)" ]; then
+    for k in APP_PORT SHOP_PORT; do p=$(val $k); if busy_port "$p"; then echo "Port $p is used by another program. Open the file .env and change $k to a free number, for example $((p + 100))."; exit 1; fi; done
+  fi
+  say "Starting QA Academy. The first time it downloads all tools. This can take 10 to 40 minutes."
+  if ! dc build && ! BUILD_NETWORK=host dc build; then
+    [ -n "$(docker images -q qa-academy-app 2>/dev/null)" ] || { echo "The download failed. Check the internet and run the same command again. It continues where it stopped."; exit 1; }
+    echo "Could not build the newest version, perhaps there is no internet. Starting the version that is already here."
+  fi
+  dc up -d --no-build --remove-orphans
+  wait_up || { echo "The app did not start. Look at the messages with: ./qa logs"; exit 1; }
+  say "Ready. Open $(url) in your browser."
+  want=$(val AI_TIER); if [ -n "$want" ] && ! dc exec -T ai ollama show "$(tier_model "$want")" > /dev/null 2>&1; then echo "The AI model $(tier_model "$want") is still downloading. You can start learning now. See the progress: ./qa logs ai"; fi
+}
+tools() {
+  need_docker; make_env
+  [ "$(val LAB_TIER)" = full ] && [ -n "$(docker images -q qa-academy-lab:full)" ] && { say "All lab tools are already installed."; exit 0; }
+  say "This adds Chromium, Selenium, Cypress, Playwright, Java, Maven and k6."; free=$(df -Pk . | awk 'NR==2{print int($4/1048576)}')
+  echo "It needs about 4 GB of disk space. You have $free GB free."; [ "$free" -lt 7 ] && { echo "Please make some space first (7 GB or more)."; exit 1; }
+  if [ "${1:-}" != "--yes" ]; then ask "Download now?" || exit 0; fi
+  set_val LAB_TIER full; if ! dc build lab; then set_val LAB_TIER core; echo "The download failed. Check the internet and run ./qa tools again. The small tool set still works."; exit 1; fi
+  dc up -d --remove-orphans; say "All lab tools are ready."
+}
+# The official steps from https://docs.docker.com/engine/install/ubuntu/
+docker_repo() {
+  local os=ubuntu code old; . /etc/os-release; case " ${ID:-} ${ID_LIKE:-} " in *" ubuntu "*) code=${UBUNTU_CODENAME:-$VERSION_CODENAME};; *) os=debian; code=${DEBIAN_CODENAME:-$VERSION_CODENAME};; esac
+  old=$(dpkg-query -W -f '${Package} ${db:Status-Abbrev}\n' docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc 2>/dev/null | awk '$2 == "ii" {print $1}' || true)
+  if [ -n "$old" ]; then echo "These older packages would be in the way:" $old; ask "Remove them? Your containers and images stay." || return 1; sudo apt-get remove -y $old || return 1; fi
+  sudo apt-get update && sudo apt-get install -y ca-certificates curl && sudo install -m 0755 -d /etc/apt/keyrings \
+    && sudo curl -fsSL "https://download.docker.com/linux/$os/gpg" -o /etc/apt/keyrings/docker.asc && sudo chmod a+r /etc/apt/keyrings/docker.asc \
+    && printf 'Types: deb\nURIs: https://download.docker.com/linux/%s\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-By: /etc/apt/keyrings/docker.asc\n' "$os" "$code" "$(dpkg --print-architecture)" | sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null && sudo apt-get update
+}
+install() {
+  say "This checks your computer and installs Docker if it is missing. It asks before each change."
+  [ -r /etc/os-release ] && . /etc/os-release
+  case "${ID:-} ${ID_LIKE:-}" in *ubuntu*|*debian*) ;; *) echo "This installer supports Ubuntu and Debian. For other systems install Docker yourself, then run ./qa start."; exit 1;; esac
+  missing=(); for p in curl git; do command -v $p > /dev/null || missing+=($p); done
+  if [ ${#missing[@]} -gt 0 ] && ask "Install ${missing[*]} with apt?"; then sudo apt-get update && sudo apt-get install -y "${missing[@]}"; fi
+  if ! pick_docker || ! docker compose version > /dev/null 2>&1; then
+    if ! command -v docker > /dev/null || ! docker compose version > /dev/null 2>&1; then
+      if ask "Install the latest Docker and Docker Compose from download.docker.com?"; then docker_repo && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin || { echo "The installation failed. Read docs/troubleshooting.md."; exit 1; }; else exit 0; fi
+    fi
+    if ! pick_docker; then
+      if [ -d /run/systemd/system ]; then ask "Start Docker now and after each restart?" && sudo systemctl enable --now docker; else ask "Start Docker now?" && sudo service docker start; fi
+      if ! id -nG | grep -qw docker && ask "Allow your user to use Docker? (People in the group 'docker' have full control of this Linux system.)"; then sudo usermod -aG docker "$USER"; say "Now close this window, open a new Ubuntu terminal, come back to this folder and run: ./qa start"; exit 0; fi
+    fi
+  fi
+  pick_docker && say "Docker works. Next step: ./qa start"
+}
+doctor() {
+  problems=0; say "Checking your computer"
+  mem=$(awk '/MemTotal/{print int($2/1048576+0.5)}' /proc/meminfo); free=$(df -Pk . | awk 'NR==2{print int($4/1048576)}')
+  if wsl; then ok "Windows with WSL"; [ -d /run/systemd/system ] || note "systemd is off, so Docker does not start by itself. See docs/install-windows.md, step 6."; case "$PWD" in /mnt/*) bad "This folder is on the Windows drive, which is slow. Move it: cp -r \"$PWD\" ~/ ";; esac; else ok "Linux"; fi
+  if [ "$mem" -ge 4 ]; then ok "Memory: $mem GB"; else note "Memory: $mem GB. The small labs work. Browser labs need 4 GB. On Windows see docs/install-windows.md, step 5."; fi
+  if [ "$free" -ge 10 ]; then ok "Free disk: $free GB"; else bad "Only $free GB of disk is free. You need 10 GB, and more for an AI model."; fi; note "AI model for this laptop: ./qa start $(best_tier)"
+  if ! command -v docker > /dev/null; then bad "Docker is not installed. Run: ./qa install"
+  elif ! pick_docker; then if ! id -nG | grep -qw docker && [ -S /var/run/docker.sock ]; then bad "Your user may not use Docker yet. Run ./qa install, then open a new terminal."; elif [ -d /run/systemd/system ]; then bad "Docker is not running. Run: sudo systemctl start docker"; else bad "Docker is not running. Run: sudo service docker start"; fi
+  else ok "Docker answers"; docker compose version > /dev/null 2>&1 && ok "Docker Compose" || bad "Docker Compose is missing. Run: ./qa install"
+    if [ ! -f .env ]; then note "The app was never started. Run: ./qa start"; else
+      for s in app shoplab lab; do st=$(dc ps --format '{{.State}}' $s 2>/dev/null | head -1); [ "$st" = running ] && ok "Part '$s' is running" || bad "Part '$s' is not running. Run: ./qa start   Messages: ./qa logs $s"; done
+      curl -fs "$(url)/api/health" > /dev/null 2>&1 && ok "The app answers at $(url)" || note "The app does not answer at $(url)"
+      t=$(val AI_TIER); if [ -n "$t" ]; then if dc exec -T ai ollama show "$(tier_model "$t")" > /dev/null 2>&1; then ok "AI model $(tier_model "$t") is ready"; else note "The AI model $(tier_model "$t") is not ready yet. Progress: ./qa logs ai"; fi; fi
+      [ "$(val LAB_TIER)" = full ] && ok "All lab tools are installed" || note "Browser, Java and k6 labs need: ./qa tools"
+    fi
+  fi
+  if [ "$problems" = 0 ]; then say "No problems found."; else say "$problems thing(s) to fix. Start with the first one."; exit 1; fi
+}
+# Connects the mentor to a model that is already on this computer. Nothing is downloaded.
+ai_use() {
+  [ -n "$(dc ps -q app 2>/dev/null)" ] && wait_up || { echo "Start the app first: ./qa start"; exit 1; }
+  found=$(dc exec -T app node -e '
+    const want = process.argv[1].toLowerCase(), H = "http://host.docker.internal:", seen = [];
+    for (const [port, api] of [[12434, "openai"], [11434, "ollama"]]) { try { const r = await fetch(H + port + "/api/tags", { signal: AbortSignal.timeout(4000) }); for (const m of (await r.json()).models) seen.push([H + port, api, m.name]); } catch {} }
+    const short = n => n.replace("docker.io/", ""), hit = want ? seen.find(x => short(x[2]).toLowerCase().includes(want)) : seen.find(x => /gemma|llama3|qwen|mistral|phi/i.test(x[2])) || seen[0];
+    console.log(hit ? hit.join(" ") : "none " + seen.map(x => short(x[2])).join(", "));' --input-type=module "$1") || { echo "The search for a model failed. See ./qa logs app"; exit 1; }
+  if [ "${found%% *}" = none ]; then
+    echo "No matching AI model can be reached from the app. Found: ${found#none }"
+    echo "Docker Model Runner works without changes. Ollama answers only to this computer by default: docs/troubleshooting.md explains how to open it for the app."; exit 1
+  fi
+  read -r u api m <<< "$found"; set_val AI_TIER ""; set_val OLLAMA_URL "$u"; set_val AI_API "$api"; set_val OLLAMA_MODEL "$m"
+  dc up -d --remove-orphans > /dev/null 2>&1; wait_up || { echo "The app did not start again. See ./qa logs app"; exit 1; }; say "The mentor uses ${m#docker.io/}. The first answer can take a minute, because the model is loaded first."
+}
+ai() {
+  need_docker; make_env
+  case "${1:-}" in
+    use) ai_use "${2:-}";;
+    on) start "${2:-auto}";;
+    off) start none;;
+    list) if [ -n "$(val AI_TIER)" ]; then dc exec -T ai ollama list; else echo "No AI model is switched on."; fi;;
+    delete) [ -n "${2:-}" ] && dc exec -T ai ollama rm "$2" || echo "Use: ./qa ai delete NAME   All names: ./qa ai list";;
+    *) echo "Use: ./qa ai on [8gb|12gb|16gb|32gb], ./qa ai use [NAME] (a model that you already have), ./qa ai off, ./qa ai list, ./qa ai delete NAME";;
+  esac
+}
+gpu() {
+  need_docker; make_env
+  case "${1:-}" in
+    on) [ -n "$(val AI_TIER)" ] || { echo "Choose a model first, for example: ./qa start 16gb"; exit 1; }; docker run --rm --gpus all --entrypoint nvidia-smi ollama/ollama:latest > /dev/null 2>&1 || { echo "Docker cannot use an NVIDIA card yet. Follow docs/ai-models.md, part 'Faster with an NVIDIA card'."; exit 1; }; set_val AI_GPU yes; start;;
+    off) set_val AI_GPU no; start;;
+    *) echo "Use: ./qa gpu on | off   (NVIDIA only)";;
+  esac
+}
+reset_password() {
+  need_docker; [ -n "${1:-}" ] || { echo "Use: ./qa reset-password USERNAME    All names: ./qa users"; exit 1; }
+  if [ -t 0 ]; then read -r -s -p "New password (8 or more characters): " p; echo; else read -r p; fi; printf '%s' "$p" | dc exec -T app node server/reset-password.mjs "$1"
+}
+backup() { need_docker; f="qa-academy-backup-$(date +%Y%m%d-%H%M%S).tar.gz"; (umask 077; dc stop app > /dev/null 2>&1; docker run --rm -v qa-academy_data:/data:ro node:24-alpine tar cz -C /data . > "$f"; dc start app > /dev/null 2>&1); echo "Saved $f (accounts and progress). Keep it private."; }
+restore() { need_docker; [ -f "${1:-}" ] || { echo "Use: ./qa restore FILE"; exit 1; }; ask "This replaces all accounts and progress on this computer. Continue?" || exit 0; dc stop app > /dev/null 2>&1; docker run --rm -i -v qa-academy_data:/data node:24-alpine sh -c 'rm -rf /data/* && tar xz -C /data' < "$1"; dc start app; echo "Restored."; }
+remove() { need_docker; echo "This deletes the app containers, the downloaded AI models of the app, AND all accounts, progress and lab files."; ask "Delete everything?" || exit 0; docker compose -f ai-8gb.yaml down -v --remove-orphans; docker image rm qa-academy-app qa-academy-shoplab qa-academy-lab:core qa-academy-lab:full 2>/dev/null || true; echo "Removed. You can delete this folder now."; }
+case "${1:-help}" in
+  install) install;; start) start "${2:-}";; gpu) gpu "${2:-}";; stop) need_docker; dc stop; echo "Stopped. Your progress is saved.";; tools) shift; tools "$@";; doctor) doctor;; ai) shift; ai "$@";; users) need_docker; dc exec -T app node server/reset-password.mjs --list;;
+  reset-password) shift; reset_password "$@";; logs) need_docker; shift; dc logs --tail 100 "$@";; backup) backup;; restore) shift; restore "$@";; remove) remove;; status) need_docker; dc ps;;
+  *) cat <<'H'
+QA Academy
+  ./qa install                 check the computer and install Docker (asks first)
+  ./qa start                   start the app, with your last choice
+  ./qa start none              start without an AI model
+  ./qa start auto              start with the AI model that fits to this laptop
+  ./qa start 8gb|12gb|16gb|32gb   the same, but you choose the size of the laptop
+  ./qa start light             small tool set, for little disk space or slow internet
+  ./qa stop                    stop the app, progress is kept
+  ./qa doctor                  find problems and see how to fix them
+  ./qa tools                   add browsers, Java, Cypress, Playwright and k6 after "light"
+  ./qa ai use | off | list     use a model that you already have, switch off, show models
+  ./qa gpu on | off            use an NVIDIA graphics card for the AI model
+  ./qa users                   show all usernames
+  ./qa reset-password NAME     set a new password
+  ./qa backup | restore FILE   save or bring back accounts and progress
+  ./qa logs [app|lab|shoplab|ai]  show messages
+  ./qa remove                  delete everything
+H
+  ;;
+esac

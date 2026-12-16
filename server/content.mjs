@@ -1,0 +1,79 @@
+// Reads the course text. Files are Markdown, split into parts by lines that start with "@@".
+import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
+export const FIGS = ['flow', 'cycle', 'time', 'venn', 'nest', 'pyramid', 'stack', 'versus', 'matrix', 'range', 'word', 'bars', 'tree', 'talk', 'parts', 'waves', 'grid', 'sets', 'git'];
+const parts = text => { const out = []; let cur; for (const line of text.split('\n')) { const m = line.match(/^@@ (\S+) ?(.*)$/); if (m) out.push(cur = { tag: m[1], arg: m[2].trim(), body: [] }); else cur?.body.push(line); } for (const p of out) p.body = p.body.join('\n').replace(/^\n+|\s+$/g, ''); return out; };
+// "? question", "+ right", "- wrong", "= typed answer | other accepted answer", "> why"
+export function parseQuiz(text) {
+  const list = []; let q;
+  for (const l of text.split('\n')) {
+    const c = l[0], v = l.slice(2).trim();
+    if (c === '?') list.push(q = { q: v, options: [], right: [], why: '' });
+    else if (!q) continue;
+    else if (c === '+') { q.right.push(q.options.length); q.options.push(v); } else if (c === '-') q.options.push(v);
+    else if (c === '=') q.accept = v.split('|').map(x => x.trim()); else if (c === '>') q.why = v;
+  }
+  for (const q of list) if (q.options.length > 1) {
+    const key = i => createHash('md5').update(q.q + '|' + q.options[i]).digest('hex'), order = q.options.map((_, i) => i).sort((a, b) => key(a) < key(b) ? -1 : 1);
+    q.right = q.right.map(r => order.indexOf(r)).sort((a, b) => a - b); q.options = order.map(i => q.options[i]);
+  }
+  return list;
+}
+function parseQuestions(text, module, from = 0) {
+  const list = []; let q;
+  for (const l of text.split('\n')) {
+    const m = l.match(/^Q\[([^\]]+)\]: (.*)$/);
+    if (m) { const [level, round] = m[1].split(','); list.push(q = { id: `${module}-${from + list.length + 1}`, module, level: level.trim(), round: (round || 'technical').trim(), q: m[2], a: '' }); }
+    else if (q) q.a += l.replace(/^A: /, '') + '\n';
+  }
+  for (const x of list) x.a = x.a.trim(); return list;
+}
+export function loadContent(dir) {
+  const c = { modules: [], lessons: {}, labs: {}, questions: [], notes: {} }, json = f => JSON.parse(fs.readFileSync(path.join(dir, f)));
+  for (const f of fs.readdirSync(dir + '/modules').filter(f => f.endsWith('.md')).sort()) {
+    const text = fs.readFileSync(`${dir}/modules/${f}`, 'utf8'), nl = text.indexOf('\n'), mod = { ...JSON.parse(text.slice(0, nl)), lessons: [], labs: [] };
+    let lesson; c.modules.push(mod); mod.quiz = [];
+    for (const p of parts(text.slice(nl + 1))) {
+      if (p.tag === 'lesson') { const [id, title, tag, minutes] = p.arg.split('|').map(s => s.trim()); if (c.lessons[id]) throw new Error('two lessons named ' + id); lesson = { id, title, tag, minutes: +minutes, module: mod.id, body: p.body }; c.lessons[id] = lesson; mod.lessons.push(id); }
+      else if (p.tag === 'quiz') mod.quiz.push(...parseQuiz(p.body)); else if (p.tag === 'questions') c.questions.push(...parseQuestions(p.body, mod.id)); else if (p.tag === 'notes') c.notes[mod.id] = p.body;
+      else throw new Error(`${f}: unknown part ${p.tag}`);
+    }
+  }
+  // Folder deep/: more lessons and questions, the detailed part of each lesson and answer, and the Hinglish summaries.
+  const words = t => t.split(/\s+/).filter(Boolean).length, deep = fs.existsSync(dir + '/deep') ? fs.readdirSync(dir + '/deep').filter(f => f.endsWith('.md')).sort() : [], later = [];
+  for (const f of deep) {
+    const text = fs.readFileSync(`${dir}/deep/${f}`, 'utf8'), nl = text.indexOf('\n'), id = JSON.parse(text.slice(0, nl)).module, mod = c.modules.find(m => m.id === id); if (!mod) throw new Error(`${f}: unknown module ${id}`);
+    for (const p of parts(text.slice(nl + 1))) {
+      if (p.tag === 'lesson') { const [lid, title, tag, minutes] = p.arg.split('|').map(s => s.trim()); if (c.lessons[lid]) throw new Error('two lessons named ' + lid); c.lessons[lid] = { id: lid, title, tag, minutes: +minutes, module: id, body: p.body }; mod.lessons.push(lid); }
+      else if (p.tag === 'quiz') mod.quiz.push(...parseQuiz(p.body)); else if (p.tag === 'questions') c.questions.push(...parseQuestions(p.body, id, c.questions.filter(q => q.module === id).length));
+      else if (['deep', 'yaad', 'why'].includes(p.tag)) later.push([f, p]); else throw new Error(`${f}: unknown part ${p.tag}`);
+    }
+  }
+  for (const [f, p] of later) {
+    if (p.tag === 'why') { const q = c.questions.find(x => x.id === p.arg); if (!q || q.more) throw new Error(`${f}: no question ${p.arg}, or explained twice`); const [more, yaad] = p.body.split(/^Yaad: /m); q.more = more.trim(); q.yaad = (yaad || '').trim(); continue; }
+    const l = Object.hasOwn(c.lessons, p.arg) && c.lessons[p.arg]; if (!l || l[p.tag]) throw new Error(`${f}: no lesson ${p.arg}, or it has two parts ${p.tag}`);
+    l[p.tag] = p.body; if (p.tag === 'deep') { l.short = l.minutes; l.minutes += Math.round(words(p.body) / 110); }
+  }
+  // Folder visuals/: the picture and the diagrams of each lesson. A diagram can also belong to interview questions.
+  for (const f of fs.existsSync(dir + '/visuals') ? fs.readdirSync(dir + '/visuals').filter(f => f.endsWith('.md')).sort() : []) for (const p of parts(fs.readFileSync(`${dir}/visuals/${f}`, 'utf8'))) {
+    const [id, ...a] = p.arg.split('|').map(s => s.trim()), l = Object.hasOwn(c.lessons, id) && c.lessons[id]; if (!l) throw new Error(`${f}: no lesson ${id}`);
+    if (p.tag === 'art') { if (l.art) throw new Error(`${f}: two pictures for ${id}`); l.art = { icon: a[0], photo: a[1] || '', caption: a[2] || '' }; continue; }
+    if (p.tag !== 'fig' || !FIGS.includes(a[0])) throw new Error(`${f}: unknown part ${p.tag} ${a[0]}`);
+    const fig = { kind: a[0], title: a[1], rows: p.body.split('\n').filter(x => x.trim()) }; (l.figs ||= []).push(fig);
+    for (const q of (a[2] || '').split(/\s+/).filter(Boolean)) { const x = c.questions.find(y => y.id === q); if (!x || x.fig) throw new Error(`${f}: no question ${q}, or it has two diagrams`); x.fig = fig; x.lesson = id; }
+  }
+  for (const f of fs.readdirSync(dir + '/labs').filter(f => f.endsWith('.md')).sort()) {
+    let lab;
+    for (const p of parts(fs.readFileSync(`${dir}/labs/${f}`, 'utf8'))) {
+      if (p.tag === 'lab') {
+        const [id, module, title, kind, tag, minutes] = p.arg.split('|').map(s => s.trim()); const mod = c.modules.find(m => m.id === module);
+        if (!mod || c.labs[id]) throw new Error(`lab ${id}: unknown module or used twice`);
+        lab = { id, module, title, kind, tag, minutes: +minutes, hints: [], files: {}, solved: {}, opts: {}, ask: [], brief: '', solution: '' }; c.labs[id] = lab; mod.labs.push(id);
+      } else if (p.tag === 'hint') lab.hints.push(p.body); else if (p.tag === 'file') lab.files[p.arg] = p.body + '\n'; else if (p.tag === 'solved') lab.solved[p.arg] = p.body + '\n';
+      else if (p.tag === 'opts') lab.opts = JSON.parse(p.body); else if (p.tag === 'ask') lab.ask = parseQuiz(p.body);
+      else if (['brief', 'solution', 'setup', 'solve', 'check'].includes(p.tag)) lab[p.tag] = p.body; else throw new Error(`lab ${lab?.id}: unknown part ${p.tag}`);
+    }
+  }
+  c.glossary = json('glossary.json'); c.skills = json('skills.json'); c.stories = json('stories.json'); c.plans = json('plans.json'); c.bugs = json('../shoplab/bugs.json');
+  return c;
+}
+export const publicLab = l => ({ id: l.id, module: l.module, title: l.title, kind: l.kind, tag: l.tag, minutes: l.minutes, tier: l.opts.tier || (['code', 'terminal'].includes(l.kind) ? 'core' : 'none'), types: l.opts.types || [] });

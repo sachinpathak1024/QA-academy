@@ -1,0 +1,4 @@
+# The complete app with the AI model llama3.2:3b, for a laptop with 12 GB of memory.
+#   docker compose -f ai-12gb.yaml up -d
+name: qa-academy
+include: [{ path: [compose.yaml, stack/ai.yaml], env_file: stack/12gb.env, project_directory: . }]

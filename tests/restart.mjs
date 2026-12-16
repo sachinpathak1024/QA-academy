@@ -1,0 +1,6 @@
+// Planted bugs must still be there after ShopLab was restarted.  node tests/restart.mjs   (restarts the ShopLab container)
+import { execSync } from 'node:child_process'; import { Learner } from './helpers.mjs';
+const u = await Learner.create('restart'), lab = async () => (await u.get('/api/labs/manual-hunt')).body, add = async () => (await fetch((await lab()).shopUrl + 'api/cart', { method: 'POST', headers: { 'content-type': 'application/json', 'x-cart-id': 'r' + Math.random() }, body: '{"productId":3,"quantity":11}' })).status;
+await u.post('/api/labs/manual-hunt/start'); await u.post('/api/ops', { action: 'drill', id: 'money' }); const before = [await add(), (await u.get('/api/ops')).body.monitor.complaints];
+execSync('docker compose restart shoplab', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' }); for (let i = 0; i < 30; i++) { if (await fetch('http://localhost:4001/api/health').then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 500)); }
+const after = [await add(), (await u.get('/api/ops')).body.monitor.complaints], good = before[0] === 201 && after[0] === 201 && before[1] > 0 && after[1] > 0; console.log(good ? 'ok   planted bugs survive a restart of ShopLab' : 'FAIL', before, after); process.exit(good ? 0 : 1);

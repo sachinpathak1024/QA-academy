@@ -1,0 +1,40 @@
+# Changelog
+
+## 1.3.0
+- The complete app starts with one command and without a settings file, in PowerShell, Ubuntu and on a Mac: `docker compose up -d`.
+- Four AI sizes: `ai-8gb.yaml`, `ai-12gb.yaml`, `ai-16gb.yaml`, `ai-32gb.yaml`. The model downloads by itself. `ai-own.yaml` uses your own Ollama, and `gpu.yaml` an NVIDIA card.
+- All lab tools are installed at the first start. For little disk space: `LAB_TIER=core`.
+- The secrets are made by the stack itself and stay in Docker volumes. Older `.env` files continue to work.
+- `./qa install` installs the latest Docker from docker.com. `./qa start auto` chooses the model for the laptop.
+- An online AI service can be used for the mentor: set `AI_SERVICE_URL`, and add your own key in Settings.
+- New guides for Windows, Ubuntu, Docker and AI models.
+- Files keep Linux line endings on Windows, so the labs also work after `git clone` there.
+
+## 1.2.0
+- New page "How to use": first steps, a growth path of six levels with your own progress, a routine for one day, where to go for what, and help when you are stuck. Each module shows its steps in order and what comes next.
+- Each lesson has a picture and diagrams: 175 in total, such as Venn diagrams, 3D pyramids and layers, cycles, timelines and memory words. Many interview questions and flashcards show the matching diagram.
+- 27 photos for examples from daily life, and 3D pictures for lessons, modules and glossary words.
+- The Hinglish summary is now a page of picture cards. "Test yourself" hides the meanings.
+- The glossary has a picture for each word, letters and topics. Lessons have a list of their parts at the side.
+- New fonts: Figtree for text, JetBrains Mono for code.
+
+## 1.1.0
+- Much more to learn: 125 lessons (was 79), 114 labs (was 68), 202 interview questions (was 128) and 36 new glossary words.
+- Each lesson has a part "In detail" with examples, tables and code. Each interview question has a short answer to say and a detailed explanation.
+- "Yaad rakho": each lesson and each question has a summary in Hinglish. The Revision page shows all of them, and you can print them.
+- Study plans take the most important items first. What does not fit is listed as an extra, and more hours a day bring it into the plan.
+
+## 1.0.1
+- `./qa ai use` connects the mentor to a model that is already on the computer (Docker Model Runner or Ollama). Models that think aloud, such as Gemma 4, now answer directly. The mentor knows the open lesson or lab and uses the definitions of the course.
+- With two Docker programs on one computer, `./qa` uses the one that has QA Academy.
+- New design: light and friendly, with a search for lessons and labs (press `/`), a clear start page, and a button for light or dark colours. Light is the standard.
+- Bug reports in simple words are understood much better. The form now asks "What did the shop do?", so a report of correct behaviour is not accepted as a bug. Reports can name the broken rule.
+- A rejected bug report can be improved and sent again.
+- Planted bugs stay after a restart, in the next sprint, and when two labs are open.
+- Many lab checks are stricter about empty solutions and more open to other right solutions.
+- `minici` understands `failure()`, `success()`, `cancelled()` and the post blocks of Jenkins.
+- New lesson: Docker for testers. ShopLab's menu and buttons are complete in Hindi.
+- Two learners who share one browser never see or change the work of each other. Changes are saved when the page closes or the login ends. Better keyboard use, phone layout and page titles.
+
+## 1.0.0
+First version: 79 lessons, 68 labs, ShopLab with 33 planted bugs, ticket board, DevOps room, API client, study plans, interview preparation, career tools, certificates, optional AI mentor.

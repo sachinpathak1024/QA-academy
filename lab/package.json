@@ -1,0 +1,6 @@
+{
+  "name": "qa-lab-tools",
+  "private": true,
+  "description": "JavaScript test tools that are pre-installed inside the lab container",
+  "dependencies": { "cypress": "^15.0.0", "@playwright/test": "^1.55.0", "axe-core": "^4.10.0" }
+}

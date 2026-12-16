@@ -1,0 +1,2 @@
+# Adds an NVIDIA graphics card. Read docs/ai-models.md first. Always use it together with an AI file:
+#   docker compose -f ai-16gb.yaml -f gpu.yaml up -d

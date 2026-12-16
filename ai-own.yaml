@@ -1,0 +1,4 @@
+# Uses the program Ollama that you installed yourself on this computer, outside Docker.
+# Windows and Mac: works at once. Linux: read docs/ai-models.md first.
+name: qa-academy
+include: [{ path: [compose.yaml, stack/own.yaml], project_directory: . }]

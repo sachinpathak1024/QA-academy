@@ -1,0 +1,139 @@
+{
+ "12w": {
+  "title": "12 weeks: from zero to job ready",
+  "days": 84,
+  "depth": 3,
+  "pace": 1.2,
+  "revisionEvery": 7,
+  "note": "All important topics, with most of the labs. One revision day each week. Items that don't fit are listed as extras.",
+  "modules": [
+   "start",
+   "manual",
+   "agile",
+   "types",
+   "linux",
+   "git",
+   "sql",
+   "api",
+   "prog",
+   "selpy",
+   "seljava",
+   "cypress",
+   "playwright",
+   "mobile",
+   "cicd",
+   "ai",
+   "project",
+   "career"
+  ],
+  "practice": [
+   "Repeat yesterday's lab without hints",
+   "Board: move your tickets and write a stand-up update",
+   "Find and report one more bug in ShopLab",
+   "Read five interview questions and answer aloud",
+   "Ten flashcards and the glossary"
+  ],
+  "reserve": 0.2
+ },
+ "6w": {
+  "title": "6 weeks: manual tester moving to automation",
+  "days": 42,
+  "depth": 3,
+  "pace": 1,
+  "revisionEvery": 7,
+  "note": "For working manual testers. A quick recap of manual testing, then automation, API, CI/CD and AI.",
+  "modules": [
+   "start",
+   "manual",
+   "agile",
+   "linux",
+   "git",
+   "sql",
+   "api",
+   "prog",
+   "selpy",
+   "cypress",
+   "mobile",
+   "cicd",
+   "ai",
+   "project",
+   "career"
+  ],
+  "practice": [
+   "Repeat yesterday's lab without hints",
+   "Board: move your tickets",
+   "Five interview questions aloud",
+   "Ten flashcards"
+  ],
+  "reserve": 0.2
+ },
+ "3w": {
+  "title": "3 weeks: important topics and interviews",
+  "days": 21,
+  "depth": 1,
+  "pace": 0.85,
+  "revisionEvery": 7,
+  "note": "This is mostly revision. It can't teach automation from zero. One automation track is included: add Java or Cypress if the job asks for it.",
+  "modules": [
+   "manual",
+   "agile",
+   "git",
+   "sql",
+   "api",
+   "prog",
+   "selpy",
+   "cicd",
+   "ai",
+   "career"
+  ],
+  "practice": [
+   "Interview questions for today's topic, aloud",
+   "Ten flashcards",
+   "One mock interview"
+  ],
+  "reserve": 0.15,
+  "quick": true
+ },
+ "2w": {
+  "title": "2 weeks: quick revision",
+  "days": 14,
+  "depth": 1,
+  "pace": 0.75,
+  "revisionEvery": 7,
+  "note": "Only for people who already know the basics. It can't teach automation from zero. Add topics such as API testing if the job asks for them.",
+  "modules": [
+   "manual",
+   "agile",
+   "sql",
+   "selpy",
+   "cicd",
+   "career"
+  ],
+  "practice": [
+   "Interview questions for today's topic, aloud",
+   "Ten flashcards",
+   "One mock interview"
+  ],
+  "reserve": 0.25,
+  "quick": true
+ },
+ "1w": {
+  "title": "1 week: last-minute interview revision",
+  "days": 7,
+  "depth": 1,
+  "pace": 0.7,
+  "revisionEvery": 7,
+  "note": "For an interview in a few days. Read the one-page notes and answer questions aloud. It can't teach automation from zero.",
+  "modules": [
+   "manual",
+   "agile",
+   "career"
+  ],
+  "practice": [
+   "One mock interview a day",
+   "One-page notes of all topics in the job description"
+  ],
+  "reserve": 0.25,
+  "quick": true
+ }
+}

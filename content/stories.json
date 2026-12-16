@@ -1,0 +1,191 @@
+[
+ {
+  "id": "free-delivery",
+  "title": "Free delivery from ₹499",
+  "text": "As a customer, I want free delivery from ₹499, so that I buy more.",
+  "criteria": [
+   "Subtotal of 499 or more: delivery is free (REQ-08)",
+   "Below 499: delivery costs 49",
+   "The cart shows the delivery price"
+  ],
+  "points": 3,
+  "priority": "High",
+  "ask": "Please read this story. Is anything unclear before we refine it? Ask me one question.",
+  "bugs": [
+   "delivery-499"
+  ]
+ },
+ {
+  "id": "coupons",
+  "title": "Discount coupons",
+  "text": "As a customer, I want to use a coupon, so that I pay less.",
+  "criteria": [
+   "SAVE10 gives 10% from ₹500 (REQ-09)",
+   "FLAT100 gives ₹100 from ₹1000",
+   "Only one coupon for each order",
+   "OLD50 has expired and is refused"
+  ],
+  "points": 5,
+  "priority": "High",
+  "ask": "Marketing wants this soon. What should I make clearer?",
+  "bugs": [
+   "coupon-twice"
+  ]
+ },
+ {
+  "id": "sorting",
+  "title": "Sort products by price",
+  "text": "As a customer, I want to sort products by price, so that I find cheap ones.",
+  "criteria": [
+   "Low to high and high to low work (REQ-04)",
+   "Sorting works together with search"
+  ],
+  "points": 2,
+  "priority": "Medium",
+  "ask": "A small story. Do you see any risk?",
+  "bugs": [
+   "sort-price"
+  ]
+ },
+ {
+  "id": "register",
+  "title": "Create an account",
+  "text": "As a visitor, I want to create an account, so that I can order.",
+  "criteria": [
+   "Name, valid email, password of 8 to 20 characters (REQ-01, REQ-02)",
+   "Each email has one account"
+  ],
+  "points": 5,
+  "priority": "High",
+  "ask": "Which cases should we discuss first?",
+  "bugs": [
+   "password-7",
+   "email-duplicate"
+  ]
+ },
+ {
+  "id": "order-cancel",
+  "title": "Cancel an order",
+  "text": "As a customer, I want to cancel an order, so that I can correct a mistake.",
+  "criteria": [
+   "Orders with the status Placed can be cancelled (REQ-12)",
+   "Shipped orders can't be cancelled"
+  ],
+  "points": 3,
+  "priority": "Medium",
+  "ask": "Is the rule for shipped orders clear?",
+  "bugs": [
+   "cancel-shipped"
+  ]
+ },
+ {
+  "id": "stock",
+  "title": "Show products that are out of stock",
+  "text": "As a customer, I want to see when a product is sold out.",
+  "criteria": [
+   "The button is off and shows Out of stock (REQ-07)",
+   "The API refuses the product too"
+  ],
+  "points": 2,
+  "priority": "Medium",
+  "ask": "Should we also think about the API here?",
+  "bugs": [
+   "out-of-stock"
+  ]
+ },
+ {
+  "id": "checkout",
+  "title": "Checkout page",
+  "text": "As a customer, I want to enter my address and order.",
+  "criteria": [
+   "Rules for name, address, PIN and phone (REQ-10)",
+   "The total is the same as in the cart (REQ-11)",
+   "Pressing the button twice makes one order"
+  ],
+  "points": 8,
+  "priority": "High",
+  "ask": "The most important story of the quarter. Where is the biggest risk?",
+  "bugs": [
+   "double-order",
+   "checkout-total"
+  ]
+ },
+ {
+  "id": "search",
+  "title": "Better search",
+  "text": "As a customer, I want to find products by a part of the name.",
+  "criteria": [
+   "Capital letters do not matter (REQ-03)",
+   "Typed text is shown as plain text (REQ-14)"
+  ],
+  "points": 3,
+  "priority": "High",
+  "ask": "What can go wrong in a search field?",
+  "bugs": [
+   "search-case",
+   "xss-search"
+  ]
+ },
+ {
+  "id": "privacy",
+  "title": "Customers see only their own orders",
+  "text": "As a customer, I want my orders to be private.",
+  "criteria": [
+   "Another customer's order is not shown (REQ-12)",
+   "Logging out ends the session (REQ-06)"
+  ],
+  "points": 5,
+  "priority": "High",
+  "ask": "How would you test this without the screen?",
+  "bugs": [
+   "idor-order",
+   "logout-token"
+  ]
+ },
+ {
+  "id": "hindi",
+  "title": "Shop in Hindi",
+  "text": "As a customer, I want to use the shop in Hindi.",
+  "criteria": [
+   "Menu and main buttons are translated (REQ-15)",
+   "The choice stays after changing the page"
+  ],
+  "points": 3,
+  "priority": "Medium",
+  "ask": "Do we need a native speaker for this?",
+  "bugs": [
+   "hindi-missing"
+  ]
+ },
+ {
+  "id": "shopbot",
+  "title": "ShopBot answers questions",
+  "text": "As a customer, I want quick answers about returns and delivery.",
+  "criteria": [
+   "Returns within 7 days (REQ-17)",
+   "No instructions and no customer data are shared"
+  ],
+  "points": 8,
+  "priority": "High",
+  "ask": "This is our first AI feature. How do we test it?",
+  "bugs": [
+   "bot-invents",
+   "bot-injection"
+  ]
+ },
+ {
+  "id": "pages",
+  "title": "Pages in the product list",
+  "text": "As a customer, I want to see more products on a second page.",
+  "criteria": [
+   "6 products for each page (REQ-05)",
+   "No product is shown twice"
+  ],
+  "points": 2,
+  "priority": "Low",
+  "ask": "Anything I forgot?",
+  "bugs": [
+   "page-repeat"
+  ]
+ }
+]

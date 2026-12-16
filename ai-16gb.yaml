@@ -1,0 +1,4 @@
+# The complete app with the AI model qwen3.5:4b, for a laptop with 16 GB of memory.
+#   docker compose -f ai-16gb.yaml up -d
+name: qa-academy
+include: [{ path: [compose.yaml, stack/ai.yaml], env_file: stack/16gb.env, project_directory: . }]

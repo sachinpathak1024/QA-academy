@@ -1,0 +1,90 @@
+# The complete QA Academy. One command starts everything, on Windows, Linux and Mac:
+#   docker compose up -d                        without an AI model
+#   docker compose -f ai-8gb.yaml up -d         with a model for a laptop with 8 GB (also: ai-12gb, ai-16gb, ai-32gb)
+# You do not need a settings file. All settings that you can change are in .env.example.
+name: qa-academy
+services:
+  # Runs once: makes a random secret for each part. They stay in Docker volumes and never leave this computer.
+  keys:
+    image: node:24-alpine
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["keys-app:/keys/app", "keys-shop:/keys/shop", "keys-lab:/keys/lab"]
+    command:
+      - sh
+      - -ec
+      - |
+        cd /keys
+        for k in APP_SECRET SHOP_TOKEN LAB_TOKEN; do [ -s app/$$k ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > app/$$k; done
+        cp app/SHOP_TOKEN shop/; cp app/LAB_TOKEN lab/
+        chmod 400 app/* shop/* lab/*; chown 1000:1000 app/* shop/*; chown 0:0 lab/*
+  app:
+    build: { context: ., network: "${BUILD_NETWORK:-default}" }
+    image: qa-academy-app
+    ports: ["127.0.0.1:${APP_PORT:-4000}:4000"]
+    environment:
+      APP_SECRET: ${APP_SECRET:-}
+      SHOP_TOKEN: ${SHOP_TOKEN:-}
+      LAB_TOKEN: ${LAB_TOKEN:-}
+      LAB_URL: http://lab:4100
+      SHOP_ADMIN_URL: http://shoplab:4001
+      SHOP_INTERNAL_URL: http://shoplab:4001
+      SHOP_PUBLIC_URL: http://localhost:${SHOP_PORT:-4001}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ai:11434}
+      AI_API: ${AI_API:-ollama}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-}
+    volumes: ["data:/data", "keys-app:/keys:ro"]
+    depends_on:
+      keys: { condition: service_completed_successfully }
+      shoplab: { condition: service_started }
+      lab: { condition: service_started }
+    extra_hosts: ["host.docker.internal:host-gateway"]   # to reach an AI model that you already have (./qa ai use)
+    networks: [outside, labs, ai]
+    mem_limit: 300m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  shoplab:
+    build: { context: shoplab, network: "${BUILD_NETWORK:-default}" }
+    image: qa-academy-shoplab
+    ports: ["127.0.0.1:${SHOP_PORT:-4001}:4001"]
+    environment: { SHOP_TOKEN: "${SHOP_TOKEN:-}" }
+    volumes: ["shop:/data", "keys-shop:/keys:ro"]
+    depends_on: { keys: { condition: service_completed_successfully } }
+    networks: [outside, labs]
+    mem_limit: 200m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  lab:
+    build: { context: lab, target: "${LAB_TIER:-full}", network: "${BUILD_NETWORK:-default}" }
+    image: qa-academy-lab:${LAB_TIER:-full}
+    environment: { LAB_TOKEN: "${LAB_TOKEN:-}" }
+    volumes: ["homes:/home/learners", "keys-lab:/keys:ro"]
+    depends_on: { keys: { condition: service_completed_successfully } }
+    # "labs" has no way to the internet or to the laptop. Learner commands can only reach ShopLab.
+    networks: [labs]
+    mem_limit: ${LAB_MEMORY:-1800m}
+    pids_limit: 700
+    shm_size: 256m
+    init: true
+    cap_drop: [ALL]
+    # The agent starts each command as the learner's own user, so it needs these and nothing more.
+    cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER, KILL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  outside: {}
+  # "isolated" also blocks the way from a lab to programs on this computer. It needs Docker 28 or newer. With an older Docker write LAB_NET_MODE=nat in .env.
+  labs: { internal: true, driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: "${LAB_NET_MODE:-isolated}" } }
+  ai: { internal: true }
+volumes:
+  data: {}
+  homes: {}
+  shop: {}
+  keys-app: {}
+  keys-shop: {}
+  keys-lab: {}

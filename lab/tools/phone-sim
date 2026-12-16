@@ -1,0 +1,3 @@
+#!/bin/sh
+# Starts the simulated Android and iPhone used by the Appium labs (port 4723, like a real Appium server).
+exec /opt/venv/bin/python /opt/lab/sim/phone_sim.py "$@"
