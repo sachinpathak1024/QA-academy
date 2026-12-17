@@ -1,7 +1,7 @@
 // Copies the 3D pictures that the course uses from the npm package to public/pics/3d. Run it after a new emoji in content/ or src/.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const web = path.dirname(fileURLToPath(import.meta.url)), from = web + '/node_modules/@lobehub/fluent-emoji-3d/assets/', to = web + '/public/pics/3d/', text = [];
-const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = d + '/' + e.name; if (e.isDirectory()) walk(f); else if (/visuals\/.*\.md$|(glossary|roles)\.json$|(talks|maps|flows|pairs)\.md$|growth\.mjs$|\.jsx$/.test(f)) text.push(fs.readFileSync(f, 'utf8')); else if (/content\/modules\/.*\.md$/.test(f)) text.push(fs.readFileSync(f, 'utf8').split('\n')[0]); } };
+const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = d + '/' + e.name; if (e.isDirectory()) walk(f); else if (/visuals\/.*\.md$|(glossary|roles)\.json$|(talks|maps|flows|pairs|companies)\.md$|growth\.mjs$|\.jsx$/.test(f)) text.push(fs.readFileSync(f, 'utf8')); else if (/content\/modules\/.*\.md$/.test(f)) text.push(fs.readFileSync(f, 'utf8').split('\n')[0]); } };
 walk(web + '/../content'); walk(web + '/src'); walk(web + '/../server');
 export const code = e => [...e].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).filter(c => c !== 'fe0f').join('-');
 const have = new Map(fs.readdirSync(from).map(f => [f.replace('.webp', '').replaceAll('-fe0f', ''), f])), seen = new Set(), missing = [];

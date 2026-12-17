@@ -52,6 +52,22 @@ export function parsePairs(text) {
     if (!x.say || !x.yaad || x.rows.length < 2) throw new Error(`pairs.md, ${id}: needs rows, Say and Yaad`); return x;
   });
 }
+// speak.md: spoken answers. "30:" the short answer, "- Part | text" four times, "? follow-up => answer", "! mistake => better".
+export function parseSpeak(text) {
+  return text.split(/^@@ say /m).slice(1).map(p => {
+    const [id, ...rest] = p.trim().split('\n'), x = { id: id.trim(), short: '', parts: [], follow: [], mistakes: [] };
+    for (const l of rest.filter(y => y.trim())) { const two = s => { const r = l.slice(2).split(s); if (r.length !== 2) throw new Error(`speak.md, ${x.id}: cannot read "${l}"`); return r.map(y => y.trim()); }; if (l.startsWith('30: ')) x.short = l.slice(4); else if (l.startsWith('- ')) x.parts.push(two(' | ')); else if (l.startsWith('? ')) x.follow.push(two(' => ')); else if (l.startsWith('! ')) x.mistakes.push(two(' => ')); else throw new Error(`speak.md, ${x.id}: cannot read "${l}"`); }
+    const n = x.short.split(/\s+/).length; if (n < 40 || n > 80) throw new Error(`speak.md, ${x.id}: the short answer has ${n} words, 40 to 80 are good for 30 seconds`); if (x.parts.length < 3 || !x.follow.length || !x.mistakes.length) throw new Error(`speak.md, ${x.id}: needs three parts, a follow-up question and a mistake`); return x;
+  });
+}
+// companies.md: what each type of company looks for, with question ids from speak.md.
+export function parseCompanies(text) {
+  return text.split(/^@@ company /m).slice(1).map(p => {
+    const [head, ...rest] = p.trim().split('\n'), [id, icon, title, about] = head.split('|').map(s => s.trim()), c = { id, icon, title, about, look: '', lists: [], questions: [], ask: [] };
+    for (const l of rest.filter(y => y.trim())) if (l.startsWith('look: ')) c.look = l.slice(6); else if (l.startsWith('# ')) c.lists.push({ title: l.slice(2), items: [] }); else if (l.startsWith('- ')) c.lists.at(-1).items.push(l.slice(2).split(' | ')); else if (l.startsWith('questions: ')) c.questions = l.slice(11).trim().split(/\s+/); else if (l.startsWith('ask: ')) c.ask.push(l.slice(5)); else throw new Error(`companies.md, ${id}: cannot read "${l}"`);
+    return c;
+  });
+}
 export function loadContent(dir) {
   const c = { modules: [], lessons: {}, labs: {}, questions: [], notes: {} }, json = f => JSON.parse(fs.readFileSync(path.join(dir, f)));
   for (const f of fs.readdirSync(dir + '/modules').filter(f => f.endsWith('.md')).sort()) {
@@ -103,7 +119,8 @@ export function loadContent(dir) {
       else if (['brief', 'solution', 'setup', 'solve', 'check'].includes(p.tag)) lab[p.tag] = p.body; else throw new Error(`lab ${lab?.id}: unknown part ${p.tag}`);
     }
   }
-  const read = (f, parse) => fs.existsSync(`${dir}/${f}`) ? parse(fs.readFileSync(`${dir}/${f}`, 'utf8')) : []; c.maps = read('maps.md', parseMaps); c.flows = read('flows.md', parseFlows); c.pairs = read('pairs.md', parsePairs);
+  const read = (f, parse) => fs.existsSync(`${dir}/${f}`) ? parse(fs.readFileSync(`${dir}/${f}`, 'utf8')) : []; c.maps = read('maps.md', parseMaps); c.flows = read('flows.md', parseFlows); c.pairs = read('pairs.md', parsePairs); c.speak = read('speak.md', parseSpeak); c.companies = read('companies.md', parseCompanies);
+  for (const x of c.speak) if (!c.questions.some(q => q.id === x.id)) throw new Error(`speak.md: no interview question ${x.id}`); for (const x of c.companies) for (const q of x.questions) if (!c.speak.some(s => s.id === q)) throw new Error(`companies.md, ${x.id}: no spoken answer ${q}`);
   const isLesson = (id, where) => { if (!Object.hasOwn(c.lessons, id)) throw new Error(`${where}: no lesson ${id}`); }, isModule = (id, where) => { if (!c.modules.some(m => m.id === id)) throw new Error(`${where}: no module ${id}`); };
   for (const m of c.maps) { isModule(m.id, 'maps.md'); m.branches.forEach(b => isLesson(b.lesson, 'maps.md')); const w = m.branches.flatMap(b => b.leaves.map(l => l.word)); if (new Set(w).size !== w.length) throw new Error(`maps.md, ${m.id}: a word is there twice`); } for (const f of c.flows) { isModule(f.module, 'flows.md'); isLesson(f.lesson, 'flows.md'); } for (const p of c.pairs) isModule(p.module, 'pairs.md');
   c.glossary = json('glossary.json'); c.skills = json('skills.json'); c.stories = json('stories.json'); c.plans = json('plans.json'); c.bugs = json('../shoplab/bugs.json');

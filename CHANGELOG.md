@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+- **Speak in interviews:** 50 questions with an answer for 30 seconds, for 2 minutes, and the deep explanation. Each has follow-up questions and mistakes to avoid.
+- **Practice with a timer:** answer aloud, then compare point by point. Recording is optional and never leaves the browser.
+- **Company types:** service company, product company, startup, bank, and global centre, with rounds, questions, and what to ask them.
+- **The night before the interview:** one calm page with a 90-minute plan, ten answers and a packing list. The study plan and the Today page link to it.
+- New badge "Clear voice".
+
 ## 2.3.0
 - **Mind maps:** each of the 19 topics on one page, with links to the lessons, and a game: fill the empty places from memory.
 - **Large flow diagrams:** 16 pictures of real work, for example the life of a bug, a web request, a payment, a pipeline and an incident. Each step shows what happens, who does it, what can go wrong, and an interview question with its answer.

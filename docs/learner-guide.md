@@ -49,6 +49,11 @@ With **Play every role** you do the work of the whole team.
 ## Revision
 Flashcards come back after 1, 3, 7 and 16 days if you knew the answer. Wrong quiz answers are in **My mistakes**. The one-page notes can be printed.
 
+## Speak in interviews
+- **Say the answer:** 50 important questions with an answer in three lengths: 30 seconds, 2 minutes, and the deep explanation. Press *Start*, answer aloud, then compare point by point. You can record yourself. The recording stays in the browser tab and is gone when you leave the page.
+- **Company types:** what a service company, a product company, a startup, a bank and a global centre often look for, with twelve questions for each.
+- **The night before:** a calm plan of about 90 minutes with your ten answers, your questions for them, and a packing list.
+
 ## Maps and diagrams
 - **Mind maps:** one topic on one page. Press *Fill the empty map*: eight words disappear, and you put them back from memory. Only the first try counts.
 - **Flow diagrams:** real work from start to end, for example the life of a bug or a login with a token. Click a step to see what happens, what can go wrong, and what the interviewer asks.
@@ -74,7 +79,7 @@ You choose what to say, and you see the reaction and a tip. Play a talk again un
 Three labs, one clock, no hints. Start with "Starter" when you finished a few labs without help. If you worked in one of the labs before, its files are replaced with fresh ones.
 
 ## Badges
-24 badges show what you really did. Press "Save as picture" to use one in your profile.
+25 badges show what you really did. Press "Save as picture" to use one in your profile.
 
 ## Certificates
 You get one for each module when all its labs are finished and you reached 70% in the quiz.

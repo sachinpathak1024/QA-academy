@@ -21,6 +21,7 @@ Learn software testing by doing the real work: **manual testing, automation and 
 | **131 lessons** | Manual testing, 28 testing types, Linux, Git, SQL, API, Python, Java, JavaScript, Selenium (Python and Java), Cypress, Playwright, mobile and Appium, CI/CD, AI in testing, hardware and IoT, career |
 | **119 hands-on labs** | Real commands and real tests in a safe container. Your tests are checked against planted bugs. Each lab has three hints and a full solution. |
 | **ShopLab** | A practice shop with a website, an API, a phone app and a chatbot. It has 33 bugs that the labs switch on and off. |
+| **Speak in interviews** | 50 answers in three lengths (30 seconds, 2 minutes, deep) with follow-up questions and mistakes to avoid, a timer with optional recording, five company types, and a plan for the night before |
 | **Mind maps and flow diagrams** | 19 mind maps with a game to fill them from memory, 16 large diagrams that explain each step, and 42 pairs for "What is the difference?" |
 | **Dashboard with a calendar** | Your week, the next weeks, your numbers, and one click to continue. Bookmarks for lessons, labs and questions. |
 | **10 career paths** | Choose the job you want. You see its tools, the steps in order, and the skills that are still missing. |

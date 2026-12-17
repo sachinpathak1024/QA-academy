@@ -141,6 +141,17 @@ Say: One or two sentences for the interview.
 Yaad: One Hinglish line.
 ```
 
+## Spoken answers and company types
+`content/speak.md`: the id is an interview question that exists in a module. The short answer has 40 to 80 words. The long answer is the short one plus the parts.
+```
+@@ say manual-1
+30: The answer for 30 seconds.
+- Name of the part | Two or three spoken sentences.
+? Follow-up question => Answer
+! Mistake => What to say in its place
+```
+`content/companies.md`: `look:`, lists with `#` and `-`, `questions:` with ids from `speak.md`, and `ask:` for questions to the company.
+
 ## Exam questions: `content/exam.md`
 Each chapter starts with `@@ chapter 1 | Title`. The questions use the quiz format with four options and one right answer. The first half of a chapter belongs to exam A, the second half to exam B, so each chapter needs exactly twice the official number: 16, 12, 8, 22, 18, 4. Write your own questions. Never copy real exam questions or the official sample exams. Make wrong answers about as long as the right one.
 
