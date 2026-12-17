@@ -5,7 +5,7 @@ All content is text in `content/`. Run `./qa start` after a change. The app does
 **Language:** short sentences, common words, one idea in each sentence. Explain a new word the first time, and add it to `glossary.json`.
 
 ## Lessons: `content/modules/NN-name.md`
-The first line is JSON: `id`, `title`, `icon`, `group` (`base`, `auto`, `career`), `about`. Then parts that start with `@@`:
+The first line is JSON: `id`, `title`, `icon`, `group` (`base`, `auto`, `career`), `about`. With `"extra":true` the module is not needed for the certificate of the full course. Then parts that start with `@@`:
 
 ```
 @@ lesson my-id | Title | must | 25

@@ -39,15 +39,20 @@ route('POST /api/password', ({ user, b, req }) => { limit('pw' + user.id, 10, 6e
 
 const hoursOf = moduleHours(content), lessonView = l => ({ id: l.id, title: l.title, tag: l.tag, minutes: l.minutes, icon: l.art?.icon });
 const index = { modules: content.modules.map(m => ({ id: m.id, title: m.title, icon: m.icon, about: m.about, group: m.group, hours: hoursOf[m.id], lessons: m.lessons.map(i => lessonView(content.lessons[i])), labs: m.labs.map(i => publicLab(content.labs[i])), quiz: m.quiz.length, questions: content.questions.filter(q => q.module === m.id).length })), glossary: content.glossary, plans: Object.entries(content.plans).map(([id, p]) => ({ id, title: p.title, days: p.days, note: p.note, modules: p.modules })), areas: [...new Set(content.bugs.map(b => b.area))], causes: content.bugs.filter(b => ['checkout', 'performance', 'cart', 'search'].includes(b.area)).map(b => ({ id: b.id, title: b.title })) };
-const progress = u => ({ lessons: store.list(u.id, 'lesson'), labs: Object.fromEntries(Object.entries(store.list(u.id, 'lab')).map(([k, v]) => [k, { passed: v.passed, hints: v.hints, solution: v.solution, started: !!v.started }])), quizzes: store.list(u.id, 'quiz'), certificates: certificates(u) });
+const progress = u => ({ lessons: store.list(u.id, 'lesson'), labs: Object.fromEntries(Object.entries(store.list(u.id, 'lab')).map(([k, v]) => [k, { passed: v.passed, hints: v.hints, solution: v.solution, started: !!v.started }])), quizzes: store.list(u.id, 'quiz'), marks: store.list(u.id, 'mark'), certificates: certificates(u) });
 function certificates(u) {
   const labsDone = store.list(u.id, 'lab'), quiz = store.list(u.id, 'quiz'), out = [];
   for (const m of content.modules) if (m.labs.length && m.labs.every(l => labsDone[l]?.passed) && (!m.quiz.length || quiz[m.id]?.best >= 70)) out.push({ module: m.id, title: m.title, at: Math.max(...m.labs.map(l => labsDone[l].passedAt || 0), quiz[m.id]?.at || 0), labs: m.labs.length });
-  if (out.length === content.modules.filter(m => m.labs.length).length) out.unshift({ module: 'all', title: 'Full course: manual, automation and AI testing', at: Math.max(...out.map(x => x.at)), labs: Object.keys(content.labs).length }); return out;
+  // Modules marked as "extra" are not needed for the certificate of the full course.
+  if (content.modules.every(m => !m.labs.length || m.extra || out.some(x => x.module === m.id))) out.unshift({ module: 'all', title: 'Full course: manual, automation and AI testing', at: Math.max(...out.map(x => x.at)), labs: out.reduce((n, x) => n + x.labs, 0) }); return out;
 }
 route('GET /api/content', () => index); route('GET /api/progress', ({ user }) => progress(user));
 route('GET /api/lessons/:id', ({ p }) => { const l = Object.hasOwn(content.lessons, p.id) && content.lessons[p.id]; if (!l) throw err('This lesson does not exist', 404); return l; });
 route('POST /api/lessons/:id/done', ({ user, p }) => { if (!Object.hasOwn(content.lessons, p.id)) throw err('This lesson does not exist', 404); store.put(user.id, 'lesson', p.id, { done: true, at: Date.now() }); return {}; });
+// Bookmarks: lessons, labs and interview questions.
+const markOf = (type, id) => type === 'question' ? content.questions.find(q => q.id === id) : ['lesson', 'lab'].includes(type) && Object.hasOwn(content[type + 's'], id) ? content[type + 's'][id] : null;
+route('GET /api/marks', ({ user }) => Object.entries(store.list(user.id, 'mark')).sort((a, b) => b[1].at - a[1].at).flatMap(([k]) => { const at = k.indexOf(':'), type = k.slice(0, at), id = k.slice(at + 1), x = markOf(type, id); return x ? [{ type, id, title: x.title || x.q, module: x.module }] : []; }));
+route('POST /api/marks', ({ user, b }) => { if (typeof b.id !== 'string' || !markOf(b.type, b.id)) throw err('This can not be saved as a bookmark.', 404); if (b.on) store.put(user.id, 'mark', `${b.type}:${b.id}`, { at: Date.now() }); else store.del(user.id, 'mark', `${b.type}:${b.id}`); return {}; });
 route('GET /api/notes/:id', ({ p }) => ({ text: content.notes[p.id] || '', yaad: (content.modules.find(m => m.id === p.id)?.lessons || []).map(i => content.lessons[i]).filter(l => l.yaad).map(l => ({ id: l.id, title: l.title, text: l.yaad, art: l.art, fig: l.figs?.[0] })) }));
 const quizOf = id => { const m = content.modules.find(x => x.id === id); if (!m?.quiz.length) throw err('This quiz does not exist', 404); return m.quiz; };
 route('GET /api/quiz/:id', ({ p }) => quizOf(p.id).map(q => ({ q: q.q, options: q.options, many: q.right.length > 1 })));

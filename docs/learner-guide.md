@@ -8,6 +8,14 @@ In the app, the page **How to use** shows the same with your own progress: first
 3. Open **Study plan**. Choose the length, and paste a job description if you have one.
 4. Read the first lesson, and do the first lab. Little time? Read only "In short" at the top, and answer the quick check at the end.
 
+## The Today page
+- **This week:** what to do on each day. Without a plan you see a suggestion with 45 minutes a day. The calendar button at the top opens it on every page.
+- **Your next weeks:** what comes after that.
+- **Continue learning:** the topics that you started, with the next lesson or lab.
+- **Numbers:** lessons, labs, topics, skills and badges.
+
+**Bookmarks:** press *Save* on a lesson, a lab or an interview question. You find all of them in the menu under *Bookmarks*.
+
 ## Study plans
 | Plan | For whom |
 |---|---|
@@ -45,9 +53,9 @@ Flashcards come back after 1, 3, 7 and 16 days if you knew the answer. Wrong qui
 Answer aloud first. In the mock interview, type your main points: the app shows which important points are missing. It compares words only, so give yourself an honest score.
 
 ## Career paths and skills
-Open **Career paths** and choose the job that you want. Press "Make this my goal", and the page Today always shows the next step. You know a topic already? Press "I know this" and take its quiz. From 80% its lessons count as done.
+Open **Career paths** and choose the job that you want. You can search for a word such as "API", or look at single topics. Each step opens and shows all its lessons and labs. Press "Make this my goal", and the page Today always shows the next step. You know a topic already? Press "I know this" and take its quiz. From 80% its lessons count as done.
 
-**My skills** measures ten skills from 0 to 100. Labs count half, quizzes 30 and lessons 20. From 75 a skill is strong. "One page for employers" makes a page that you can print or save as PDF.
+**My skills** measures eleven skills from 0 to 100. Labs count half, quizzes 30 and lessons 20. From 75 a skill is strong. "One page for employers" makes a page that you can print or save as PDF.
 
 ## Exam practice
 Two full exams with 40 questions and 60 minutes. You need 26 points. The clock continues when you close the page, and your answers stay in the browser. Practise single chapters without a clock first. The questions are our own. Read the official syllabus and sample exams on istqb.org too.

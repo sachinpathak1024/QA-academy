@@ -329,5 +329,24 @@
    "english"
   ],
   "note": ""
+ },
+ {
+  "name": "Hardware, IoT and embedded",
+  "modules": [
+   "device"
+  ],
+  "words": [
+   "iot",
+   "internet of things",
+   "embedded",
+   "firmware",
+   "hardware testing",
+   "hardware qa",
+   "hardware",
+   "mqtt",
+   "robotics",
+   "sensors"
+  ],
+  "note": ""
  }
 ]

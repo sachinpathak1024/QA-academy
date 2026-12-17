@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+- **New Today page:** a week calendar with the work of each day, the next weeks, your numbers in five cards, "Continue learning" with the next step of each topic, and quick links. Without a study plan it suggests 45 minutes a day.
+- **Calendar button** at the top of every page.
+- **Bookmarks** for lessons, labs and interview questions.
+- **Career paths:** search, single topics, and all lessons and labs inside each step. Two new paths: IoT and device tester, QA lead.
+- **New module "Hardware, IoT and robots":** 6 lessons, 5 labs, a quiz and 8 interview questions about firmware updates, MQTT, test benches, IP codes and robot safety. It is an extra: the full course certificate does not need it.
+- **My skills** has an eleventh skill: devices and IoT.
+
 ## 2.1.0
 - **Easy answers everywhere:** each of the 202 interview questions and 125 lessons now starts with one clear sentence, short ticked points and an example. The spoken answer, the diagram and the full detail follow below.
 - **Quick check:** each lesson ends with one question. Wrong answers can be tried again, and nothing is counted.

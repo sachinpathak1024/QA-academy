@@ -35,6 +35,8 @@ export const Tag = ({ t }) => <span className={t}>{{ must: 'Must know', should: 
 export const Tick = ({ on }) => <span className={'tick' + (on ? ' on' : '')} role="img" aria-label={on ? 'Done' : 'Not done'}>{on ? '✓' : ''}</span>;
 export const Msg = ({ kind = 'no', children }) => children ? <div className={'msg ' + kind} role={kind === 'no' ? 'alert' : 'status'}>{children}</div> : null;
 export const Bar = ({ v, label }) => <div className="bar" role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: Math.min(100, v) + '%' }} /></div>;
+// The bookmark button of a lesson, a lab or an interview question.
+export function Mark({ type, id, title }) { const { progress, refresh } = useApp(), { act, busy, error } = useAct(), on = !!progress.marks[`${type}:${id}`]; return <button type="button" className={'mark' + (on ? ' on' : '')} disabled={busy} aria-pressed={on} aria-label={`Bookmark: ${title}`} title={error || (on ? 'Remove the bookmark' : 'Save as a bookmark')} onClick={e => { e.preventDefault(); act(async () => { await post('/marks', { type, id, on: !on }); await refresh(); }); }}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>{on ? 'Saved' : 'Save'}</button>; }
 export const Busy = ({ s }) => s.error ? <Msg>{s.error}</Msg> : <p className="soft">Loading…</p>;
 export const hm = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 export function useAct() { const [busy, setB] = useState(false), [error, setE] = useState(''); const act = async f => { setB(true); setE(''); try { return await f(); } catch (e) { setE(e.message); } finally { setB(false); } }; return { busy, error, act, setError: setE }; }

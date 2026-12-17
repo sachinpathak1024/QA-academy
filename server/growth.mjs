@@ -15,7 +15,7 @@ export function parseTalks(text) {
 }
 export const SKILLS = [
   { id: 'design', title: 'Test design', icon: '🔍', mods: ['manual', 'types'] }, { id: 'team', title: 'Teamwork', icon: '🤝', mods: ['agile'], talks: true }, { id: 'tools', title: 'Linux and Git', icon: '🐧', mods: ['linux', 'git'] }, { id: 'data', title: 'Databases', icon: '🗄️', mods: ['sql'] }, { id: 'api', title: 'API testing', icon: '🛎️', mods: ['api'] },
-  { id: 'code', title: 'Programming', icon: '⌨️', mods: ['prog'] }, { id: 'ui', title: 'UI automation', icon: '🤖', mods: ['selpy', 'seljava', 'cypress', 'playwright'], best: true }, { id: 'mobile', title: 'Mobile', icon: '📱', mods: ['mobile'] }, { id: 'pipe', title: 'Pipelines', icon: '🚦', mods: ['cicd'] }, { id: 'ai', title: 'AI quality', icon: '🧠', mods: ['ai'] },
+  { id: 'code', title: 'Programming', icon: '⌨️', mods: ['prog'] }, { id: 'ui', title: 'UI automation', icon: '🤖', mods: ['selpy', 'seljava', 'cypress', 'playwright'], best: true }, { id: 'mobile', title: 'Mobile', icon: '📱', mods: ['mobile'] }, { id: 'device', title: 'Devices and IoT', icon: '📡', mods: ['device'] }, { id: 'pipe', title: 'Pipelines', icon: '🚦', mods: ['cicd'] }, { id: 'ai', title: 'AI quality', icon: '🧠', mods: ['ai'] },
 ];
 const CHALLENGES = [
   { id: 'starter', title: 'Starter', icon: '🥉', n: 3, about: 'Three labs about finding bugs, test design and the first commands.', mods: ['manual', 'agile', 'linux', 'git'] },
