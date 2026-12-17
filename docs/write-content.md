@@ -44,6 +44,19 @@ Yaad: One Hinglish line to remember.
 
 An unknown lesson or question ID is an error, and the app does not start.
 
+## Easy answers: `content/easy/*.md`
+Each lesson and each interview question needs one block. It is the first thing that a learner reads.
+
+```
+@@ easy api-2
+401: who are you? 403: I know you, but no.
+- **401**: no login or a bad token. Logging in helps.
+- **403**: logged in, but not allowed.
+Example: Admin page: no badge gives 401, the wrong badge gives 403.
+```
+
+The first line is the answer in one sentence. Then three to six points: a bold key word and a few words, one line each. Then one example from real life. A lesson also has one quick question at the end, in the quiz format, with three options and one right answer. Write numbers and statistics only when you can name the source.
+
 ## Pictures and diagrams: `content/visuals/*.md`
 Each lesson has one picture and at least one diagram. The first diagram is also shown in the Hinglish summary.
 

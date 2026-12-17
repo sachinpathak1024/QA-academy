@@ -27,6 +27,11 @@ function parseQuestions(text, module, from = 0) {
   }
   for (const x of list) x.a = x.a.trim(); return list;
 }
+// "@@ easy id": the first line is the answer in one sentence. Then short points, "Example: ...", and for a lesson one quick question.
+export function parseEasy(text) {
+  const at = text.search(/^\? /m), lines = (at < 0 ? text : text.slice(0, at)).split('\n').filter(l => l.trim()), points = lines.slice(1).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim()), example = lines.find(l => l.startsWith('Example: '))?.slice(9) || '';
+  return { line: lines[0] || '', points, example, ...(at < 0 ? {} : { check: parseQuiz(text.slice(at))[0] }) };
+}
 export function loadContent(dir) {
   const c = { modules: [], lessons: {}, labs: {}, questions: [], notes: {} }, json = f => JSON.parse(fs.readFileSync(path.join(dir, f)));
   for (const f of fs.readdirSync(dir + '/modules').filter(f => f.endsWith('.md')).sort()) {
@@ -60,6 +65,11 @@ export function loadContent(dir) {
     if (p.tag !== 'fig' || !FIGS.includes(a[0])) throw new Error(`${f}: unknown part ${p.tag} ${a[0]}`);
     const fig = { kind: a[0], title: a[1], rows: p.body.split('\n').filter(x => x.trim()) }; (l.figs ||= []).push(fig);
     for (const q of (a[2] || '').split(/\s+/).filter(Boolean)) { const x = c.questions.find(y => y.id === q); if (!x || x.fig) throw new Error(`${f}: no question ${q}, or it has two diagrams`); x.fig = fig; x.lesson = id; }
+  }
+  // Folder easy/: the short version of each lesson and interview answer.
+  for (const f of fs.existsSync(dir + '/easy') ? fs.readdirSync(dir + '/easy').filter(f => f.endsWith('.md')).sort() : []) for (const p of parts(fs.readFileSync(`${dir}/easy/${f}`, 'utf8'))) {
+    const x = (Object.hasOwn(c.lessons, p.arg) && c.lessons[p.arg]) || c.questions.find(q => q.id === p.arg); if (p.tag !== 'easy' || !x || x.easy) throw new Error(`${f}: no lesson or question ${p.arg}, or it is there twice`);
+    x.easy = parseEasy(p.body); if (!x.easy.line || x.easy.points.length < 2 || !x.easy.example) throw new Error(`${f}: ${p.arg} needs one sentence, at least two points and an example`);
   }
   for (const f of fs.readdirSync(dir + '/labs').filter(f => f.endsWith('.md')).sort()) {
     let lab;

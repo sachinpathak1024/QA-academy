@@ -27,7 +27,7 @@ Learn software testing by doing the real work: **manual testing, automation and 
 | **Skill map, badges, challenges** | See what you can do, prove it under time pressure, and print one page for employers. |
 | **Ticket board** | A simulated team: product owner, manager, lead, developer and DevOps. Stories, bugs, sprints, stand-ups and a burndown chart. |
 | **DevOps room** | Environments, releases, monitoring, rollback and hotfix drills |
-| **Interviews** | 202 questions, each with a short answer to say, a detailed explanation and a Hinglish line to remember; timed mock interviews, HR rounds, CV builder, job tracker |
+| **Interviews** | 202 questions, each with an easy answer in ticked points, a short answer to say, a detailed explanation and a Hinglish line to remember; timed mock interviews, HR rounds, CV builder, job tracker |
 | **Study plans** | 12, 6, 3, 2 and 1 week. Paste a job description, and the plan adds the missing topics. |
 
 An **AI mentor** is optional. It runs on your own laptop, for free, and nothing you write leaves the computer. Without it all lessons, labs, hints and solutions work as well.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+- **Easy answers everywhere:** each of the 202 interview questions and 125 lessons now starts with one clear sentence, short ticked points and an example. The spoken answer, the diagram and the full detail follow below.
+- **Quick check:** each lesson ends with one question. Wrong answers can be tried again, and nothing is counted.
+- Flashcards and mock interviews show the easy answer too.
+- For authors: the folder `content/easy/`.
+
 ## 2.0.0
 - **Career paths:** eight jobs, from manual tester to SDET. Each one shows a normal day, the tools, the steps in the right order, your progress and the skills that you still need.
 - **My skills:** a map of ten skills, measured by labs, quizzes and lessons, with the next best steps, your last 12 weeks, and one page that you can print for employers.

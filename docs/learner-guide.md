@@ -6,7 +6,7 @@ In the app, the page **How to use** shows the same with your own progress: first
 1. Create an account. Progress is saved on this computer only.
 2. Take the **skill check**. It takes about 10 minutes and suggests a plan.
 3. Open **Study plan**. Choose the length, and paste a job description if you have one.
-4. Read the first lesson, and do the first lab.
+4. Read the first lesson, and do the first lab. Little time? Read only "In short" at the top, and answer the quick check at the end.
 
 ## Study plans
 | Plan | For whom |
