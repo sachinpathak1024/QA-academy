@@ -49,6 +49,13 @@ With **Play every role** you do the work of the whole team.
 ## Revision
 Flashcards come back after 1, 3, 7 and 16 days if you knew the answer. Wrong quiz answers are in **My mistakes**. The one-page notes can be printed.
 
+## Maps and diagrams
+- **Mind maps:** one topic on one page. Press *Fill the empty map*: eight words disappear, and you put them back from memory. Only the first try counts.
+- **Flow diagrams:** real work from start to end, for example the life of a bug or a login with a token. Click a step to see what happens, what can go wrong, and what the interviewer asks.
+- **What is the difference?** Pairs such as smoke and sanity, side by side. *Test yourself* hides the answers.
+
+All three can be printed.
+
 ## Interviews
 Answer aloud first. In the mock interview, type your main points: the app shows which important points are missing. It compares words only, so give yourself an honest score.
 

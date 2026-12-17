@@ -32,6 +32,26 @@ export function parseEasy(text) {
   const at = text.search(/^\? /m), lines = (at < 0 ? text : text.slice(0, at)).split('\n').filter(l => l.trim()), points = lines.slice(1).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim()), example = lines.find(l => l.startsWith('Example: '))?.slice(9) || '';
   return { line: lines[0] || '', points, example, ...(at < 0 ? {} : { check: parseQuiz(text.slice(at))[0] }) };
 }
+// maps.md: "# emoji Branch | lesson" and "- word | note".
+export function parseMaps(text) {
+  return text.split(/^@@ map /m).slice(1).map(p => { const [id, ...rest] = p.trim().split('\n'), m = { id: id.trim(), branches: [] }; for (const l of rest.filter(x => x.trim())) { const [a, b] = l.slice(2).split(' | '); if (!b || !'#-'.includes(l[0])) throw new Error(`maps.md, ${m.id}: cannot read "${l}"`); if (l[0] === '#') m.branches.push({ title: a, lesson: b.trim(), leaves: [] }); else m.branches.at(-1).leaves.push({ word: a, note: b.trim() }); } return m; });
+}
+// flows.md: "# emoji Step | who", then "what:", "wrong:", "ask: question => answer", and sometimes "back:".
+export function parseFlows(text) {
+  return text.split(/^@@ flow /m).slice(1).map(p => {
+    const [head, ...rest] = p.trim().split('\n'), [id, icon, title, module, lesson, about] = head.split('|').map(s => s.trim()), f = { id, icon, title, module, lesson, about, steps: [] };
+    for (const l of rest.filter(x => x.trim())) { if (l.startsWith('# ')) { const [t, who] = l.slice(2).split(' | '); f.steps.push({ title: t, who }); continue; } const m = l.match(/^(what|wrong|ask|back): (.+)$/); if (!m) throw new Error(`flows.md, ${id}: cannot read "${l}"`); if (m[1] === 'ask') [f.steps.at(-1).ask, f.steps.at(-1).answer] = m[2].split(' => '); else f.steps.at(-1)[m[1]] = m[2]; }
+    for (const s of f.steps) if (!s.who || !s.what || !s.wrong || !s.ask || !s.answer) throw new Error(`flows.md, ${id}: "${s.title}" needs who, what, wrong and ask`); return f;
+  });
+}
+// pairs.md: "Row | left | right", then "Say:" and "Yaad:".
+export function parsePairs(text) {
+  return text.split(/^@@ pair /m).slice(1).map(p => {
+    const [head, ...rest] = p.trim().split('\n'), [id, module, a, b] = head.split('|').map(s => s.trim()), x = { id, module, a, b, rows: [] };
+    for (const l of rest.filter(y => y.trim())) if (l.startsWith('Say: ')) x.say = l.slice(5); else if (l.startsWith('Yaad: ')) x.yaad = l.slice(6); else { const r = l.split(' | '); if (r.length !== 3) throw new Error(`pairs.md, ${id}: cannot read "${l}"`); x.rows.push(r); }
+    if (!x.say || !x.yaad || x.rows.length < 2) throw new Error(`pairs.md, ${id}: needs rows, Say and Yaad`); return x;
+  });
+}
 export function loadContent(dir) {
   const c = { modules: [], lessons: {}, labs: {}, questions: [], notes: {} }, json = f => JSON.parse(fs.readFileSync(path.join(dir, f)));
   for (const f of fs.readdirSync(dir + '/modules').filter(f => f.endsWith('.md')).sort()) {
@@ -83,6 +103,9 @@ export function loadContent(dir) {
       else if (['brief', 'solution', 'setup', 'solve', 'check'].includes(p.tag)) lab[p.tag] = p.body; else throw new Error(`lab ${lab?.id}: unknown part ${p.tag}`);
     }
   }
+  const read = (f, parse) => fs.existsSync(`${dir}/${f}`) ? parse(fs.readFileSync(`${dir}/${f}`, 'utf8')) : []; c.maps = read('maps.md', parseMaps); c.flows = read('flows.md', parseFlows); c.pairs = read('pairs.md', parsePairs);
+  const isLesson = (id, where) => { if (!Object.hasOwn(c.lessons, id)) throw new Error(`${where}: no lesson ${id}`); }, isModule = (id, where) => { if (!c.modules.some(m => m.id === id)) throw new Error(`${where}: no module ${id}`); };
+  for (const m of c.maps) { isModule(m.id, 'maps.md'); m.branches.forEach(b => isLesson(b.lesson, 'maps.md')); const w = m.branches.flatMap(b => b.leaves.map(l => l.word)); if (new Set(w).size !== w.length) throw new Error(`maps.md, ${m.id}: a word is there twice`); } for (const f of c.flows) { isModule(f.module, 'flows.md'); isLesson(f.lesson, 'flows.md'); } for (const p of c.pairs) isModule(p.module, 'pairs.md');
   c.glossary = json('glossary.json'); c.skills = json('skills.json'); c.stories = json('stories.json'); c.plans = json('plans.json'); c.bugs = json('../shoplab/bugs.json');
   return c;
 }

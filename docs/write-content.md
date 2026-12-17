@@ -117,6 +117,30 @@ Explanation and common mistakes.
 
 More options: `tier: "full"` (needs browsers or Java), `must` and `mustNot` (lists of `[regular expression, message]`), `timeout` in milliseconds, `after` (a command that runs after the test, for example to check that an order exists).
 
+## Mind maps, flow diagrams, differences
+`content/maps.md`: one map for each module. Each word may be there only once.
+```
+@@ map api
+# 📨 Methods | api-http          (branch | lesson)
+- GET | read                     (word | short note)
+```
+`content/flows.md`: each step needs all four parts. `back:` is for a way back.
+```
+@@ flow bug-life | 🐞 | Life of a bug | manual | manual-bugs | One sentence
+# 📝 New | Tester
+what: What happens.
+wrong: What can go wrong.
+ask: The question? => The answer.
+back: Rejected, if it is a duplicate.
+```
+`content/pairs.md`: two to five rows.
+```
+@@ pair smoke-sanity | types | 💨 Smoke test | 🔎 Sanity test
+Question | Does the build live at all? | Is this one change fine?
+Say: One or two sentences for the interview.
+Yaad: One Hinglish line.
+```
+
 ## Exam questions: `content/exam.md`
 Each chapter starts with `@@ chapter 1 | Title`. The questions use the quiz format with four options and one right answer. The first half of a chapter belongs to exam A, the second half to exam B, so each chapter needs exactly twice the official number: 16, 12, 8, 22, 18, 4. Write your own questions. Never copy real exam questions or the official sample exams. Make wrong answers about as long as the right one.
 

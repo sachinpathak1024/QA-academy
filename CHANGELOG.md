@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+- **Mind maps:** each of the 19 topics on one page, with links to the lessons, and a game: fill the empty places from memory.
+- **Large flow diagrams:** 16 pictures of real work, for example the life of a bug, a web request, a payment, a pipeline and an incident. Each step shows what happens, who does it, what can go wrong, and an interview question with its answer.
+- **What is the difference?** 42 pairs side by side, with a sentence to say and a Hinglish line. With a mode to test yourself.
+- Links from topics and lessons, in the search, and print for all of them.
+
 ## 2.2.0
 - **New Today page:** a week calendar with the work of each day, the next weeks, your numbers in five cards, "Continue learning" with the next step of each topic, and quick links. Without a study plan it suggests 45 minutes a day.
 - **Calendar button** at the top of every page.

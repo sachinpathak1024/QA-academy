@@ -22,6 +22,12 @@ await test('bookmarks: save, list with titles, remove, private, unknown things a
   assert.equal(ok(await b.get('/api/marks')).length, 0); ok(await a.post('/api/marks', { type: 'lab', id: 'device-log', on: false })); assert.equal(ok(await a.get('/api/marks')).length, 2);
   for (const x of [{ type: 'lesson', id: 'nothing', on: true }, { type: 'user', id: 'admin', on: true }, { type: 'lesson', id: '__proto__', on: true }, { type: 'lesson', on: true }]) assert.equal((await a.post('/api/marks', x)).status, 404);
 });
+await test('mind maps: one for each topic, the best game result stays, strange results are refused', async () => {
+  const d = ok(await a.get('/api/maps')); assert.deepEqual(d.maps.map(m => m.id).sort(), c.modules.map(m => m.id).sort()); for (const m of d.maps) assert.ok(m.branches.length >= 4 && m.branches.every(x => x.leaves.length >= 2 && x.leaves.every(l => l.note.length < 45)), m.id);
+  ok(await a.post('/api/maps/api', { percent: 88 })); assert.equal(ok(await a.post('/api/maps/api', { percent: 50 })).best, 88); assert.equal(ok(await a.get('/api/maps')).best.api, 88); assert.deepEqual(ok(await b.get('/api/maps')).best, {});
+  for (const p of [101, -1, 'x', 5.5]) assert.equal((await a.post('/api/maps/api', { percent: p })).status, 400); assert.equal((await a.post('/api/maps/nothing', { percent: 5 })).status, 404);
+});
+await test('flow diagrams and differences: complete, and no double ids', async () => { const d = ok(await a.get('/api/maps')); assert.ok(d.flows.length >= 15 && d.pairs.length >= 40); for (const l of [d.flows, d.pairs]) assert.equal(new Set(l.map(x => x.id)).size, l.length); for (const f of d.flows) assert.ok(f.steps.length >= 5 && f.steps.length <= 8 && f.steps.every(s => s.ask.length > 10 && s.answer.length > 10), f.id); });
 await test('devices: a job description with IoT adds the topic, the extra module is in no standard plan', async () => { assert.ok(ok(await a.post('/api/jd', { text: 'We look for a tester for IoT devices and firmware.' })).modules.includes('device')); for (const p of Object.values(c.plans)) assert.ok(!p.modules.includes('device')); assert.equal(ok(await a.get('/api/growth')).roles.length, 10); });
 await test('a career path can be a goal', async () => { ok(await a.post('/api/growth/role', { role: 'mobile' })); assert.equal(ok(await a.get('/api/growth')).role, 'mobile'); assert.equal((await a.post('/api/growth/role', { role: 'boss' })).status, 404); });
 await test('challenge: no hints, then won with three labs', async () => {

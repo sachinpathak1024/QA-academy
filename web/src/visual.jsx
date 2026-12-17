@@ -4,7 +4,7 @@ const isPic = s => /\p{Emoji_Presentation}|\p{Extended_Pictographic}|\u20E3/u.te
 // A 3D picture. It is decoration, the text next to it says the same.
 export const Pic = ({ e, size = 48, className = '' }) => <img className={'pic3 ' + className} src={'/pics/3d/' + [...e].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).filter(c => c !== 'fe0f').join('-') + '.webp'} width={size} height={size} alt="" loading="lazy" />;
 const cut = s => s.split('|').map(x => x.trim()), lead = s => { const i = s.indexOf(' '), a = i < 0 ? s : s.slice(0, i); return isPic(a) && !/^[\w₹]/.test(a.replace(/^\d\uFE0F?\u20E3/, '')) ? [a, i < 0 ? '' : s.slice(i + 1)] : ['', s]; };
-const Head = ({ s, size = 44 }) => { const [e, t] = lead(s); return <>{e && <Pic e={e} size={size} />}<b>{t}</b></>; };
+export const Head = ({ s, size = 44 }) => { const [e, t] = lead(s); return <>{e && <Pic e={e} size={size} />}<b>{t}</b></>; };
 const k = i => 'k' + i % 6;
 function Flow({ rows }) { const back = rows.filter(r => r.startsWith('<')), list = rows.filter(r => !r.startsWith('<')), n = list.length; return <><ol className="f-flow" style={{ '--n': n <= 5 ? n : Math.ceil(n / 2) }}>{list.map((r, i) => { const [a, b] = cut(r); return <li key={i} className={k(i)}><Head s={a} /><span>{b}</span></li>; })}</ol>{back.map(b => <p key={b} className="f-back"><svg viewBox="0 0 24 24" className="ic" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h11a5 5 0 010 10h-3" /></svg>{b.slice(1).trim()}</p>)}</>; }
 function Cycle({ rows }) {
@@ -36,7 +36,8 @@ const KINDS = { flow: Flow, cycle: Cycle, time: Time, venn: Venn, nest: Nest, py
 export const Fig = ({ fig }) => { const K = fig && KINDS[fig.kind]; return K ? <figure className="fig"><figcaption>{fig.title}</figcaption><K rows={fig.rows} /></figure> : null; };
 export const Photo = ({ art }) => art?.photo ? <figure className="photo"><img src={`/pics/photo/${art.photo}.webp`} width="960" height="540" alt="" /><figcaption>{art.caption}</figcaption></figure> : null;
 // Hinglish summary: "**Word** = meaning" becomes a card, the rest becomes a short list.
-const NAME = '(?:\\*\\*[^*]+\\*\\*|`[^`]+`|[A-Z][\\w/+-]*(?: [\\w/+-]+){0,2})\\s*= ', TERM = /^(?:\*\*(.+?)\*\*|`([^`]+)`|([A-Z][\w/+-]*(?: [\w/+-]+){0,2}))\s*= ([\s\S]+)$/, SPLIT = new RegExp(`(?:(?<=[.?!)])\\s+|, )(?=${NAME})`), inline = s => ({ __html: marked.parseInline(s, { renderer: safe }) });
+const NAME = '(?:\\*\\*[^*]+\\*\\*|`[^`]+`|[A-Z][\\w/+-]*(?: [\\w/+-]+){0,2})\\s*= ', TERM = /^(?:\*\*(.+?)\*\*|`([^`]+)`|([A-Z][\w/+-]*(?: [\w/+-]+){0,2}))\s*= ([\s\S]+)$/, SPLIT = new RegExp(`(?:(?<=[.?!)])\\s+|, )(?=${NAME})`);
+export const inline = s => ({ __html: marked.parseInline(s, { renderer: safe }) });
 export function readYaad(text) { const terms = [], points = []; for (const l of text.split('\n')) { const s = l.replace(/^- /, '').trim(); if (!s) continue; const p = s.split(SPLIT); if (TERM.test(p[0])) for (const x of p) { const m = x.match(TERM); m ? terms.push([m[1] || m[2] || m[3], m[4], !!m[2]]) : points.push(x); } else points.push(s); } return { terms, points }; }
 function Term({ t, hide, i }) { const [seen, setSeen] = useState(false); return <div className={'yterm ' + k(i)}><dt>{t[2] ? <code>{t[0]}</code> : t[0].replace(/`/g, '')}</dt><dd>{hide && !seen ? <button className="peek" onClick={() => setSeen(true)}>Socho, phir dekho</button> : <span dangerouslySetInnerHTML={inline(t[1])} />}</dd></div>; }
 export function YaadCards({ text, hide }) { const { terms, points } = readYaad(text); return <div lang="hi-Latn" className="yc">{terms.length > 0 && <dl>{terms.map((t, i) => <Term key={t[0] + hide} t={t} i={i} hide={hide} />)}</dl>}{points.length > 0 && <ul>{points.map(p => <li key={p} dangerouslySetInnerHTML={inline(p)} />)}</ul>}</div>; }
