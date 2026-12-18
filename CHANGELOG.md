@@ -6,6 +6,7 @@
 - **Company types:** service company, product company, startup, bank, and global centre, with rounds, questions, and what to ask them.
 - **The night before the interview:** one calm page with a 90-minute plan, ten answers and a packing list. The study plan and the Today page link to it.
 - New badge "Clear voice".
+- **Notes:** all the theory as a book with pictures. One chapter for each topic, with the mind map, every lesson, "Do not mix up" and short interview answers. Short or full, and printable.
 
 ## 2.3.0
 - **Mind maps:** each of the 19 topics on one page, with links to the lessons, and a game: fill the empty places from memory.

@@ -49,6 +49,9 @@ With **Play every role** you do the work of the whole team.
 ## Revision
 Flashcards come back after 1, 3, 7 and 16 days if you knew the answer. Wrong quiz answers are in **My mistakes**. The one-page notes can be printed.
 
+## Notes
+All the theory as a book, one chapter for each topic. **Short** shows the main points, the diagrams and the Hinglish lines. **Full** shows the whole text of each lesson. There are no tests here: only read. Each chapter can be printed.
+
 ## Speak in interviews
 - **Say the answer:** 50 important questions with an answer in three lengths: 30 seconds, 2 minutes, and the deep explanation. Press *Start*, answer aloud, then compare point by point. You can record yourself. The recording stays in the browser tab and is gone when you leave the page.
 - **Company types:** what a service company, a product company, a startup, a bank and a global centre often look for, with twelve questions for each.
