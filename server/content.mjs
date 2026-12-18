@@ -68,6 +68,19 @@ export function parseCompanies(text) {
     return c;
   });
 }
+// Folder notes/: revision notes in points. "# emoji Page title", Markdown points, "> key line", "fig: lesson-id number", "yaad: Hinglish".
+export function parseNotes(text, lessons) {
+  return text.split(/^@@ note /m).slice(1).map(p => {
+    const [id, ...rest] = p.trim().split('\n'), n = { id: id.trim(), pages: [] }; let md = [];
+    const flush = () => { if (md.join('').trim()) n.pages.at(-1).blocks.push({ md: md.join('\n').trim() }); md = []; };
+    for (const l of rest) {
+      if (l.startsWith('# ')) { if (n.pages.length) flush(); n.pages.push({ title: l.slice(2).trim(), blocks: [] }); continue; } if (!n.pages.length) { if (l.trim()) throw new Error(`notes, ${n.id}: text before the first page`); continue; }
+      const f = l.match(/^fig: ([\w-]+) (\d+)$/); if (f) { flush(); const fig = lessons[f[1]]?.figs?.[+f[2]]; if (!fig) throw new Error(`notes, ${n.id}: no diagram ${f[1]} ${f[2]}`); n.pages.at(-1).blocks.push({ fig, lesson: f[1] }); }
+      else if (l.startsWith('yaad: ')) { flush(); n.pages.at(-1).blocks.push({ yaad: l.slice(6) }); } else if (l.startsWith('> ')) { flush(); n.pages.at(-1).blocks.push({ key: l.slice(2) }); } else md.push(l.startsWith('## ') ? '#' + l : l);
+    }
+    flush(); if (!n.pages.length || n.pages.some(x => !x.blocks.length)) throw new Error(`notes, ${n.id}: a page is empty`); return n;
+  });
+}
 export function loadContent(dir) {
   const c = { modules: [], lessons: {}, labs: {}, questions: [], notes: {} }, json = f => JSON.parse(fs.readFileSync(path.join(dir, f)));
   for (const f of fs.readdirSync(dir + '/modules').filter(f => f.endsWith('.md')).sort()) {
@@ -119,9 +132,10 @@ export function loadContent(dir) {
       else if (['brief', 'solution', 'setup', 'solve', 'check'].includes(p.tag)) lab[p.tag] = p.body; else throw new Error(`lab ${lab?.id}: unknown part ${p.tag}`);
     }
   }
-  const read = (f, parse) => fs.existsSync(`${dir}/${f}`) ? parse(fs.readFileSync(`${dir}/${f}`, 'utf8')) : []; c.maps = read('maps.md', parseMaps); c.flows = read('flows.md', parseFlows); c.pairs = read('pairs.md', parsePairs); c.speak = read('speak.md', parseSpeak); c.companies = read('companies.md', parseCompanies);
+  const read = (f, parse) => fs.existsSync(`${dir}/${f}`) ? parse(fs.readFileSync(`${dir}/${f}`, 'utf8')) : []; c.maps = read('maps.md', parseMaps); c.flows = read('flows.md', parseFlows); c.pairs = read('pairs.md', parsePairs); c.speak = read('speak.md', parseSpeak); c.book = fs.existsSync(dir + '/notes') ? fs.readdirSync(dir + '/notes').filter(f => f.endsWith('.md')).sort().flatMap(f => parseNotes(fs.readFileSync(`${dir}/notes/${f}`, 'utf8'), c.lessons)) : []; c.companies = read('companies.md', parseCompanies);
   for (const x of c.speak) if (!c.questions.some(q => q.id === x.id)) throw new Error(`speak.md: no interview question ${x.id}`); for (const x of c.companies) for (const q of x.questions) if (!c.speak.some(s => s.id === q)) throw new Error(`companies.md, ${x.id}: no spoken answer ${q}`);
   const isLesson = (id, where) => { if (!Object.hasOwn(c.lessons, id)) throw new Error(`${where}: no lesson ${id}`); }, isModule = (id, where) => { if (!c.modules.some(m => m.id === id)) throw new Error(`${where}: no module ${id}`); };
+  for (const b of c.book) isModule(b.id, 'notes'); for (const m of c.modules) if (c.book.length && !c.book.some(b => b.id === m.id)) throw new Error(`notes: no notes for ${m.id}`);
   for (const m of c.maps) { isModule(m.id, 'maps.md'); m.branches.forEach(b => isLesson(b.lesson, 'maps.md')); const w = m.branches.flatMap(b => b.leaves.map(l => l.word)); if (new Set(w).size !== w.length) throw new Error(`maps.md, ${m.id}: a word is there twice`); } for (const f of c.flows) { isModule(f.module, 'flows.md'); isLesson(f.lesson, 'flows.md'); } for (const p of c.pairs) isModule(p.module, 'pairs.md');
   c.glossary = json('glossary.json'); c.skills = json('skills.json'); c.stories = json('stories.json'); c.plans = json('plans.json'); c.bugs = json('../shoplab/bugs.json');
   return c;

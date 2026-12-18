@@ -141,6 +141,19 @@ Say: One or two sentences for the interview.
 Yaad: One Hinglish line.
 ```
 
+## Notes: `content/notes/*.md`
+One file for each topic. Each `#` heading is one page. Write short points: the key word in bold, then its meaning.
+```
+@@ note api
+# 📨 Methods and status codes
+- **GET**: read. **POST**: create.
+## Status codes            (a small red heading)
+1. Numbered steps work too.
+> 4xx = your request is wrong      (a key line in the middle)
+fig: api-http 1                    (diagram 1 of the lesson api-http)
+yaad: One Hinglish line.
+```
+
 ## Spoken answers and company types
 `content/speak.md`: the id is an interview question that exists in a module. The short answer has 40 to 80 words. The long answer is the short one plus the parts.
 ```

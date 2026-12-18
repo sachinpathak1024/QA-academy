@@ -47,10 +47,9 @@ function certificates(u) {
   if (content.modules.every(m => !m.labs.length || m.extra || out.some(x => x.module === m.id))) out.unshift({ module: 'all', title: 'Full course: manual, automation and AI testing', at: Math.max(...out.map(x => x.at)), labs: out.reduce((n, x) => n + x.labs, 0) }); return out;
 }
 route('GET /api/content', () => index); route('GET /api/progress', ({ user }) => progress(user));
-// Notes: the theory of all lessons as a book. The list is small, one chapter is loaded when it is opened.
-const words = s => (s || '').split(/\s+/).length;
-route('GET /api/book', () => content.modules.map(m => ({ id: m.id, lessons: m.lessons.length, minutes: Math.round(m.lessons.reduce((n, l) => n + words(content.lessons[l.id ?? l]?.body) + words(content.lessons[l.id ?? l]?.deep), 0) / 180) })));
-route('GET /api/book/:id', ({ p }) => { const m = content.modules.find(x => x.id === p.id); if (!m) throw err('This chapter does not exist', 404); return { lessons: m.lessons.map(l => content.lessons[l.id ?? l]).map(({ id, title, art, figs, easy, body, deep, yaad }) => ({ id, title, art, figs: figs || [], easy, body, deep, yaad })), map: content.maps.find(x => x.id === m.id) || null, pairs: content.pairs.filter(x => x.module === m.id), questions: content.questions.filter(q => q.module === m.id).map(({ q, a }) => ({ q, a })) }; });
+// Notes: revision notes in points, one chapter for each topic.
+route('GET /api/book', () => content.book.map(b => ({ id: b.id, pages: b.pages.map(p => p.title) })));
+route('GET /api/book/:id', ({ p }) => { const b = content.book.find(x => x.id === p.id); if (!b) throw err('This chapter does not exist', 404); return b; });
 route('GET /api/lessons/:id', ({ p }) => { const l = Object.hasOwn(content.lessons, p.id) && content.lessons[p.id]; if (!l) throw err('This lesson does not exist', 404); return l; });
 route('POST /api/lessons/:id/done', ({ user, p }) => { if (!Object.hasOwn(content.lessons, p.id)) throw err('This lesson does not exist', 404); store.put(user.id, 'lesson', p.id, { done: true, at: Date.now() }); return {}; });
 // Mind maps, flow diagrams and differences. Only the best result of the map game is saved.
